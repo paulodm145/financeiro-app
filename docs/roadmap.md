@@ -24,7 +24,8 @@
 - [x] Receitas, despesas e transferências próprias.
 - [x] Despesas à vista e compras vinculadas a cartão.
 - [x] Situações pendente, confirmado e cancelado logicamente.
-- [x] Confirmação de lançamentos pendentes e saldo calculado por conta.\n- [x] Histórico recente com filtros por tipo e período.
+- [x] Confirmação de lançamentos pendentes e saldo calculado por conta.
+- [x] Histórico recente com filtros por tipo e período.
 - [ ] Faturas, liquidação de cartão, edição e testes locais.
 
 ## Fase 4 — Importação e conciliação

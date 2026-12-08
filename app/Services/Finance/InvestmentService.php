@@ -17,7 +17,7 @@ final class InvestmentService
   if($this->tenant<1)return ServiceResult::fail('tenant_required','Selecione uma conta.');
   $name=trim((string)($input['name']??''));$ticker=strtoupper(trim((string)($input['ticker']??'')));$type=(string)($input['asset_type']??'other');$currency=strtoupper(trim((string)($input['currency']??'BRL')));
   if($name===''||mb_strlen($name)>160)return ServiceResult::fail('invalid_name','Informe o nome do ativo com até 160 caracteres.');
-  if($ticker!==''&&mb_strlen($ticker)>30)return ServiceResult::fail('invalid_ticker','O ticker deve ter até 30 caracteres.');
+  if($ticker!==''&&(mb_strlen($ticker)>30||preg_match('/^[A-Z0-9.\\^-]+$/',$ticker)!==1))return ServiceResult::fail('invalid_ticker','Informe um ticker com letras, números, ponto, hífen ou acento circunflexo, até 30 caracteres.');
   if(!in_array($type,['fixed_income','stock','fund','treasury','crypto','private_pension','other'],true))return ServiceResult::fail('invalid_type','Tipo de ativo inválido.');
   if(preg_match('/^[A-Z]{3}$/',$currency)!==1)return ServiceResult::fail('invalid_currency','Informe uma moeda ISO de três letras.');
   try{$this->repo->createAsset($this->tenant,['name'=>$name,'ticker'=>$ticker,'type'=>$type,'currency'=>$currency]);return ServiceResult::ok();}
@@ -44,7 +44,7 @@ final class InvestmentService
   if($custodian===''||mb_strlen($custodian)>120)return ServiceResult::fail('invalid_custodian','Informe a instituição/custodiante com até 120 caracteres.');
   if($units===null||$units==='0'||preg_match('/^0(?:\.0{1,8})?$/',$units)===1)return ServiceResult::fail('invalid_units','Quantidade inválida. Informe um valor maior que zero com até oito casas decimais.');
   if($average===null||$price===null)return ServiceResult::fail('invalid_price','Custo médio e preço atual devem ser números não negativos com até oito casas decimais.');
-  if(!$this->validDate($date))return ServiceResult::fail('invalid_date','Informe uma data de avaliação válida.');
+  if(!$this->validDate($date)||$date>date('Y-m-d'))return ServiceResult::fail('invalid_date','Informe uma data de avaliação válida, não futura.');
   if(mb_strlen($notes)>1000)return ServiceResult::fail('invalid_notes','As observações devem ter até 1.000 caracteres.');
   return ['custodian'=>$custodian,'units'=>$units,'average_cost'=>$average,'current_price'=>$price,'as_of_date'=>$date,'notes'=>$notes?:null];
  }

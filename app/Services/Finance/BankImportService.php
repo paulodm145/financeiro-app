@@ -20,11 +20,11 @@ final class BankImportService
   $hash=hash('sha256',$content);if($this->repo->findBatchByHash($this->tenant,(int)$account['id'],$hash))return ServiceResult::fail('duplicate_file','Este arquivo já foi enviado para esta conta.');
   $parsed=$this->parser->parse($content,$format);if($parsed['error']!==null)return ServiceResult::fail('parse_error',(string)$parsed['error']);
   if(count($parsed['rows'])===0)return ServiceResult::fail('empty_statement','Nenhuma transação foi encontrada.');if(count($parsed['rows'])>5000)return ServiceResult::fail('too_many_rows','O arquivo excede o limite de 5 mil linhas por importação.');
-  $seen=[];$ready=0;$duplicates=0;$invalid=0;
+  $externalIds=array_values(array_filter(array_column($parsed['rows'],'external_id')));$existing=$this->repo->existingExternalIds($this->tenant,(int)$account['id'],$externalIds);\n  $seen=[];$ready=0;$duplicates=0;$invalid=0;
   foreach($parsed['rows'] as &$row){
    if($row['status']==='invalid'){$invalid++;continue;}
    $external=$row['external_id'];
-   if($external!==null){if(isset($seen[$external])||$this->repo->existingExternalId($this->tenant,(int)$account['id'],$external)){$row['status']='duplicate';$row['error_message']='Identificador externo já importado ou repetido no arquivo.';$duplicates++;}else{$seen[$external]=true;$ready++;}}
+   if($external!==null){if(isset($seen[$external])||isset($existing[$external])){$row['status']='duplicate';$row['error_message']='Identificador externo já importado ou repetido no arquivo.';$duplicates++;}else{$seen[$external]=true;$ready++;}}
    else $ready++;
   }unset($row);
   try{

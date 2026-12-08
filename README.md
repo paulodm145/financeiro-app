@@ -36,7 +36,7 @@ O sistema será desenvolvido incrementalmente. O objetivo inicial é organizar f
    ```
 
 4. Acesse `http://localhost:8002`, informe a chave de instalação e confirme a conexão PostgreSQL já preenchida para o ambiente Docker.
-5. O instalador cria as tabelas e solicita a criação do primeiro usuário administrador.
+5. O instalador cria as tabelas, solicita o nome da primeira conta e cadastra o usuário proprietário.
 
 O PostgreSQL fica disponível no host em `localhost:5434`; dentro da rede Docker, o host é `pgsql:5432`. O banco de testes `app_test` é criado pelo script de inicialização do container.
 
@@ -45,6 +45,8 @@ Para acompanhar logs:
 ```bash
 docker compose logs -f app
 ```
+
+Após entrar, acesse **Minhas contas** para criar outras contas pessoais ou empresariais e alternar entre elas.
 
 Para executar migrations ou checagens via CLI:
 

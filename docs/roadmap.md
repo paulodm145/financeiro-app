@@ -1,16 +1,19 @@
 # Roadmap
 
 ## Fase 0 — Fundação
-- Trazer e validar o boilerplate PHP no repositório.
-- Ajustar ambiente Docker e configuração PostgreSQL como padrão.
-- Confirmar instalador, login, migrations e testes do núcleo.
-- Documentar arquitetura, identificadores e multi-tenancy.
+- [x] Trazer e adaptar o boilerplate PHP no repositório.
+- [x] Ajustar ambiente Docker e configuração PostgreSQL como padrão.
+- [ ] Validar instalador, login, migrations e testes do núcleo no ambiente Docker.
+- [x] Documentar arquitetura, identificadores e multi-tenancy.
 
 ## Fase 1 — Identidade e contas
-- Usuários globais, tenants e tenant_users.
-- Seleção de tenant ativo e middleware de contexto.
-- Isolamento em repositories e FKs compostas.
-- Testes de acesso cruzado.
+- [x] Estrutura inicial de usuários, tenants e tenant_users.
+- [x] Criação da primeira conta na instalação.
+- [x] Criação e alternância entre contas na interface.
+- [x] Middleware que valida o tenant ativo e papéis owner/admin.
+- [x] Escopo por tenant na administração de usuários.
+- [x] Testes de serviço para isolamento e papéis; teste de migração PostgreSQL adicionado.
+- [ ] Executar os testes no PostgreSQL e revisar FKs compostas antes dos cadastros financeiros.
 
 ## Fase 2 — Cadastros financeiros
 - Contas, instituições, categorias e cartões.

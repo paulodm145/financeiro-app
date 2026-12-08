@@ -25,4 +25,8 @@ it('garante isolamento por tenant, estrutura de tipos e cálculo de saldos', fun
  $repo=new App\Repositories\FinancialTransactionRepository($db);$balances=$repo->summary($a);
  assertSame('95.0000',(string)$balances[0]['current_balance'],'saldo da origem deve refletir receita, despesa e transferência');
  assertSame('15.0000',(string)$balances[1]['current_balance'],'saldo de destino deve receber transferência sem criar receita');
+ $pending=$db->fetch("INSERT INTO financial_transactions(tenant_id,transaction_type,status,description,amount,occurred_on,category_id,account_id) VALUES(:t,'income','pending','Pendente',50,'2026-01-06',:c,:a) RETURNING uuid",['t'=>$a,'c'=>(int)$cat[0]['id'],'a'=>$two]);
+ $repo->confirm($a,(string)$pending['uuid']);
+ $balances=$repo->summary($a);
+ assertSame('65.0000',(string)$balances[1]['current_balance'],'confirmar pendência deve refletir o pagamento no saldo');
 });

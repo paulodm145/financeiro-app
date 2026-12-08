@@ -46,7 +46,9 @@ final class BankStatementParser
  {
   $value=trim($value);if($value==='')return null;$negative=str_contains($value,'-')||preg_match('/^\(.*\)$/',$value)===1;
   $value=str_replace(['R$','r$',' ','(',')',"'"],'',$value);$value=preg_replace('/[^0-9,.]/','',$value);
-  if($value===''||substr_count($value,'.')>1&&substr_count($value,',')===0)return null;
+  if($value==='')return null;
+  if(substr_count($value,'.')>1&&!str_contains($value,',')){if(preg_match('/^\d{1,3}(?:\.\d{3})+$/',$value)!==1)return null;$value=str_replace('.','',$value);}
+  if(substr_count($value,',')>1&&!str_contains($value,'.')){if(preg_match('/^\d{1,3}(?:,\d{3})+$/',$value)!==1)return null;$value=str_replace(',','',$value);}
   if(str_contains($value,',')&&str_contains($value,'.')){if(strrpos($value,',')>strrpos($value,'.')){$value=str_replace('.','',$value);$value=str_replace(',','.',$value);}else{$value=str_replace(',','',$value);}}
   elseif(str_contains($value,','))$value=str_replace(',','.',$value);
   if(!preg_match('/^\d{1,15}(?:\.\d{1,4})?$/',$value))return null;

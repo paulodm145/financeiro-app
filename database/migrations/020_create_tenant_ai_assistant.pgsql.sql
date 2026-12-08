@@ -1,8 +1,9 @@
 CREATE TABLE tenant_ai_settings (
  tenant_id BIGINT PRIMARY KEY,
+ provider VARCHAR(20) NOT NULL DEFAULT 'openai' CHECK(provider IN ('openai','openrouter')),
  encrypted_api_key TEXT NOT NULL,
  key_last_four CHAR(4) NOT NULL,
- model VARCHAR(80) NOT NULL DEFAULT 'gpt-6.2-sol',
+ model VARCHAR(80) NOT NULL DEFAULT 'gpt-4.1-mini',
  enabled BOOLEAN NOT NULL DEFAULT FALSE,
  daily_request_limit SMALLINT NOT NULL DEFAULT 20 CHECK(daily_request_limit BETWEEN 1 AND 100),
  last_tested_at TIMESTAMP(0) NULL,

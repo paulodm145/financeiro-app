@@ -30,7 +30,7 @@ final class FinanceAiService
    $userData=['transaction_type'=>$transaction['transaction_type'],'description'=>$transaction['description'],'amount'=>(string)$transaction['amount'],'currency'=>$transaction['currency'],'occurred_on'=>$transaction['occurred_on'],'allowed_categories'=>$categoryNames];
    $enum=array_merge(array_keys($allowed),['none']);
    $format=['type'=>'json_schema','name'=>'finance_category_suggestion','strict'=>true,'schema'=>['type'=>'object','properties'=>['suggested_category_uuid'=>['type'=>'string','enum'=>$enum],'confidence'=>['type'=>'number','minimum'=>0,'maximum'=>1],'explanation'=>['type'=>'string']],'required'=>['suggested_category_uuid','confidence','explanation'],'additionalProperties'=>false]];
-   $response=$this->client->respond($key,(string)$settings['model'],[['role'=>'system','content'=>$system],['role'=>'user','content'=>json_encode($userData,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)]],$format,300);
+   $response=$this->client->respond($key,(string)$settings['model'],[['role'=>'system','content'=>$system],['role'=>'user','content'=>json_encode($userData,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)]],$format,300,(string)$settings['provider']);
    $decoded=json_decode($response['text'],true);if(!is_array($decoded))return ServiceResult::fail('invalid_ai_response','A IA retornou uma resposta que não pôde ser validada.');
    $categoryUuid=(string)($decoded['suggested_category_uuid']??'none');$confidence=$decoded['confidence']??null;$explanation=trim((string)($decoded['explanation']??''));
    if(!is_numeric($confidence)||(float)$confidence<0||(float)$confidence>1||$explanation==='')return ServiceResult::fail('invalid_ai_response','A IA retornou uma sugestão incompleta.');

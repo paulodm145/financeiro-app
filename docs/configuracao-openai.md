@@ -1,4 +1,4 @@
-# Configuração da integração OpenAI
+# Configuração da integração OpenAI e OpenRouter
 
 ## Chave mestra de criptografia
 
@@ -34,7 +34,10 @@ O limite padrão é 20 solicitações por dia por tenant, configurável entre 1 
 - Endpoint: `POST https://api.openai.com/v1/responses`.
 - Verificação da chave: `GET https://api.openai.com/v1/models`.
 - Saída estruturada via JSON Schema.
-- Modelo configurável por tenant; padrão inicial: `gpt-6.2-sol`.
+- Modelo configurável por tenant; padrão inicial: `gpt-4.1-mini`.
 - Timeout: `OPENAI_HTTP_TIMEOUT`, com fallback para `HTTP_TIMEOUT`.
 
 O modelo padrão pode ser alterado na tela se não estiver habilitado para a conta OpenAI do tenant.
+
+## OpenRouter
+Selecione OpenRouter na tela, informe uma nova chave sk-or- e um identificador de modelo compatível com JSON Schema (por exemplo openai/gpt-4.1-mini, se disponível). Usa POST https://openrouter.ai/api/v1/chat/completions e GET /models. O provedor recebe os dados descritos na tela; confira suas políticas de privacidade antes de habilitar. Apenas um provedor ativo por tenant. A chave mestra existente continua válida.

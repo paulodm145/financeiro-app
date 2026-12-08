@@ -9,6 +9,7 @@ use App\Controllers\Api\V1\StatusController as ApiStatusController;
 use App\Controllers\Api\V1\UserController as ApiUserController;
 use App\Controllers\AdminDashboardController;
 use App\Controllers\AdminFinanceCatalogController;
+use App\Controllers\AdminFinancialTransactionController;
 use App\Controllers\AdminPasswordResetController;
 use App\Controllers\AdminSettingController;
 use App\Controllers\AdminTenantController;

@@ -14,6 +14,8 @@ final class FinanceAiRepository extends Repository
  {
   return $this->database->fetch("SELECT id,uuid,transaction_type,description,amount,occurred_on,category_id,status,COALESCE((SELECT currency FROM bank_accounts a WHERE a.tenant_id=t.tenant_id AND a.id=t.account_id),'BRL') currency FROM financial_transactions t WHERE t.tenant_id=:t AND t.uuid=:uuid AND t.status='posted' AND t.transaction_type IN ('income','expense')".($lock?' FOR UPDATE':''),['t'=>$tenant,'uuid'=>$uuid]);
  }
+ public function transactionById(int $tenant,int $id,bool $lock=false):?array{return $this->database->fetch("SELECT id,transaction_type,status FROM financial_transactions WHERE tenant_id=:t AND id=:id".($lock?' FOR UPDATE':''),['t'=>$tenant,'id'=>$id]);}
+ public function categoryById(int $tenant,int $id):?array{return $this->database->fetch("SELECT id,category_type FROM categories WHERE tenant_id=:t AND id=:id AND active=TRUE",['t'=>$tenant,'id'=>$id]);}
  public function categories(int $tenant,string $type):array
  {
   return $this->database->fetchAll("SELECT id,uuid,name,category_type FROM categories WHERE tenant_id=:t AND active=TRUE AND category_type IN (:type,'both') ORDER BY name",['t'=>$tenant,'type'=>$type]);

@@ -8,7 +8,7 @@ it('cria posições e histórico de avaliações isolados por tenant',function()
  $tenants=$db->fetchAll("SELECT id FROM tenants ORDER BY id");$a=(int)$tenants[0]['id'];$b=(int)$tenants[1]['id'];
  runMigrationFixture($db,'019_create_investment_portfolio.pgsql.sql');
  $asset=$db->fetch("INSERT INTO investment_assets(tenant_id,name,ticker,asset_type,currency) VALUES(:t,'Ação teste','TEST3','stock','BRL') RETURNING id",['t'=>$a]);$assetId=(int)$asset['id'];
- $positionId=(new App\\Repositories\\InvestmentRepository($db))->createPosition($a,$assetId,['custodian'=>'Corretora A','units'=>'2.5','average_cost'=>'100.125','current_price'=>'120.25','as_of_date'=>'2026-12-07','notes'=>null],null);
+ $positionId=(new App\Repositories\InvestmentRepository($db))->createPosition($a,$assetId,['custodian'=>'Corretora A','units'=>'2.5','average_cost'=>'100.125','current_price'=>'120.25','as_of_date'=>'2026-12-07','notes'=>null],null);
  assertSame('250.3125',(string)$db->fetch("SELECT cost_basis FROM investment_positions WHERE id=:id",['id'=>$positionId])['cost_basis']);
  assertSame('300.6250',(string)$db->fetch("SELECT market_value FROM investment_positions WHERE id=:id",['id'=>$positionId])['market_value']);
  assertSame(1,(int)$db->fetch("SELECT COUNT(*) total FROM investment_valuations WHERE tenant_id=:t AND position_id=:id",['t'=>$a,'id'=>$positionId])['total']);

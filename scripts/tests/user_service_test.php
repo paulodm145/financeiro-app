@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\ListQuery;
 use App\Repositories\UserRepository;
+use App\Repositories\TenantRepository;
 use App\Services\User\UserService;
 
 echo "\nUserService\n";
@@ -46,7 +47,7 @@ function usersTable(): \App\Database\Database
 
 function userService(\App\Database\Database $db): UserService
 {
-    return new UserService(new UserRepository($db), 1, new \\App\\Repositories\\TenantRepository($db), 'owner');
+    return new UserService(new UserRepository($db), 1, new TenantRepository($db), 'owner');
 }
 
 function seedUser(UserService $service, string $name, string $email): array

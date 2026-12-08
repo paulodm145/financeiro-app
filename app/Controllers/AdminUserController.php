@@ -15,19 +15,13 @@ use App\Repositories\UserRepository;
 use App\Services\User\UserService;
 use App\Validation\ValidationException;
 
-/**
- * Exemplo de referencia das camadas: le a requisicao pelo FormRequest, chama
- * o UserService e escolhe a resposta. Sem SQL, sem regra de negocio e sem
- * metodo privado de validacao. Entrada invalida volta ao formulario sozinha
- * (ValidationException tratada no Router).
- */
 class AdminUserController
 {
     private UserService $users;
 
     public function __construct()
     {
-        $this->users = new UserService();
+        $this->users = new UserService(null, Auth::tenantId());
     }
 
     public function index(): void
@@ -37,7 +31,6 @@ class AdminUserController
 
         if ($list->isPartial()) {
             View::render('admin/partials/users-table', $data);
-
             return;
         }
 
@@ -61,17 +54,15 @@ class AdminUserController
             throw ValidationException::withMessages(['email' => $result->message()], $data, '/admin/users/create');
         }
 
-        Flash::success('Usuário criado.');
+        Flash::success('Usuário adicionado à conta.');
         Redirect::to('/admin/users');
     }
 
     public function edit(string $userUuid): void
     {
         $user = $this->users->find($userUuid);
-
         if ($user === null) {
             ErrorPage::notFound();
-
             return;
         }
 
@@ -85,10 +76,8 @@ class AdminUserController
 
         if ($result->code() === 'not_found') {
             ErrorPage::notFound();
-
             return;
         }
-
         if ($result->code() === 'email_taken') {
             throw ValidationException::withMessages(['email' => $result->message()], $_POST, $request->redirectTo());
         }
@@ -103,27 +92,24 @@ class AdminUserController
 
         if ($result->code() === 'not_found') {
             ErrorPage::notFound();
-
             return;
         }
-
         if (!$result->isOk()) {
             Flash::error((string) $result->message());
             Redirect::to('/admin/users/' . $userUuid . '/edit');
-
             return;
         }
 
-        Flash::success('Usuário excluído.');
+        Flash::success('Usuário removido desta conta.');
         Redirect::to('/admin/users');
     }
 
-    /** Dados do layout do admin (titulo, usuario logado, aviso de migrations). */
     private function shell(string $title): array
     {
         return [
             'title' => $title,
             'user' => Auth::user(),
+            'tenant' => Auth::tenant(),
             'pendingCount' => (new InstallState(dirname(__DIR__, 2)))->pendingCount(),
         ];
     }

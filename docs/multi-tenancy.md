@@ -1,32 +1,26 @@
-# Multi-tenancy — single database
+# Multi-tenancy
 
-## Modelo
-Uma instalação e um banco PostgreSQL atendem várias contas. Um tenant representa um espaço financeiro independente, pessoal ou empresarial.
+## Estratégia
+Single database, single schema, isolamento lógico por `tenant_id`. Um usuário pode participar de várias contas/empresas por meio de `tenant_users` e alternar o contexto ativo.
 
-Tabelas centrais:
-- tenants: conta/organização.
-- users: identidade global de login.
-- tenant_users: associação N:N entre usuários e tenants, com papel e status.
-- configurações específicas da conta, quando aplicável.
+## Entidades-base
+- `users`: identidade global do usuário.
+- `tenants`: conta pessoal ou empresa.
+- `tenant_users`: associação usuário-conta, papel e estado.
+- `tenant_invitations` (futuro): convites com expiração e token armazenado como hash.
 
-Um usuário pode pertencer a vários tenants e selecionar o contexto ativo após autenticar.
-
-## Isolamento obrigatório
-1. Resolver tenant ativo no servidor a partir da sessão/token e associação do usuário.
-2. Nunca aceitar tenant_id do formulário, query string ou payload como autorização.
-3. Toda consulta de domínio inclui tenant_id, inclusive busca por UUID.
-4. Toda gravação recebe tenant_id do contexto confiável.
-5. Relacionamentos tenant-scoped impedem referência a registros de outro tenant.
-6. Jobs, filas, agendamentos, importações e exportações carregam e validam tenant_id explicitamente.
-7. Cache, arquivos e chaves de idempotência são namespaced por tenant.
-8. Troca de tenant invalida/recria contexto e caches dependentes.
-9. Testes provam que usuário de A não lê, altera, exclui nem relaciona dados de B.
-
-## Integridade
-Para tabelas tenant-scoped, adotar UNIQUE (tenant_id, id) quando necessário como alvo de FK composta e FOREIGN KEY (tenant_id, entidade_id) REFERENCES entidade (tenant_id, id). A PK simples continua sendo id. UUID com unicidade global por padrão.
+## Regras de isolamento
+1. O tenant ativo é resolvido no servidor a partir da sessão/token e da associação `tenant_users`.
+2. Nunca confiar em `tenant_id` enviado pelo cliente.
+3. Toda tabela de domínio tenant-scoped inclui `tenant_id NOT NULL`.
+4. Todas as consultas, atualizações, exclusões, contagens, exportações, importações e jobs são limitados ao tenant.
+5. IDs públicos não substituem autorização: buscar por UUID e tenant em conjunto.
+6. Relacionamentos usam chaves compostas quando possível: `UNIQUE (tenant_id, id)` na origem e `FOREIGN KEY (tenant_id, entidade_id) REFERENCES ... (tenant_id, id)`.
+7. Jobs carregam `tenant_id` explícito e revalidam acesso/contexto ao executar.
+8. Cache, arquivos, locks e chaves de idempotência incluem tenant no namespace.
 
 ## RLS
-RLS é camada adicional opcional. Avaliar role do PostgreSQL, BYPASSRLS, FORCE ROW LEVEL SECURITY, contexto transacional e conexões persistentes. Não substitui autorização na aplicação.
+Row Level Security poderá ser avaliada como defesa adicional. Não habilitar sem garantir que a conexão da aplicação não seja owner/bypassrls e que o contexto seja definido com segurança por transação. RLS não substitui autorização e filtros explícitos nos repositories.
 
-## Papéis
-Desenho inicial prevê owner/admin/member. A matriz detalhada será definida na fase de tenants, sem antecipar permissões desnecessárias.
+## Testes mínimos
+Criar dois tenants e um usuário em ambos. Verificar que listagem, detalhe por UUID, alteração, exclusão, transferência, importação e exportação não cruzam dados. Incluir UUID válido pertencente a tenant diferente e tentativa de forjar `tenant_id`.

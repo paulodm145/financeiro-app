@@ -1,23 +1,19 @@
-# Padrão de identificadores
+# Identificadores
 
-## Entidades de domínio
-```sql
-id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-uuid UUID NOT NULL DEFAULT gen_random_uuid(),
-CONSTRAINT tabela_uuid_unique UNIQUE (uuid),
-CONSTRAINT tabela_id_tenant_unique UNIQUE (tenant_id, id)
-```
-A constraint composta aplica-se às tabelas tenant-scoped e permite FKs compostas de integridade.
+## Padrão
+Entidades persistidas usam dois identificadores:
+
+- `id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY`: chave interna, compacta, usada nas relações e operações internas.
+- `uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE`: identificador público para URLs, APIs e referências externas.
+
+Em tabelas tenant-scoped, adicionar também `UNIQUE (tenant_id, id)` para permitir FKs compostas que garantam integridade do tenant.
 
 ## Uso
-- id: relações internas, joins e integridade referencial.
-- uuid: rotas públicas, referências externas e segunda chave de busca.
-- Nunca expor id em URLs, HTML, logs acessíveis ao usuário ou APIs públicas.
-- Toda busca por UUID tenant-scoped também filtra tenant autorizado.
-- UUID não é autorização: validar usuário, tenant e permissão.
+- Rotas recebem UUID, nunca ID incremental.
+- Repository localiza por `uuid` e `tenant_id` na mesma consulta.
+- Nunca expor IDs incrementais em URLs ou payloads públicos.
+- UUID não é mecanismo de autorização; sempre validar usuário e tenant.
+- FKs internas usam BIGINT; não relacionar entidades por UUID.
 
-## Geração
-Preferir gen_random_uuid() no PostgreSQL, verificando versão mínima no instalador. Reutilizar helper UUID do boilerplate quando necessário, sem duplicar utilitário.
-
-## Exceções
-Tabelas técnicas internas (migrations/filas) podem manter apenas chave técnica se não forem recursos expostos e a exceção for documentada.
+## PostgreSQL
+Usar `gen_random_uuid()` disponível nas versões atuais do PostgreSQL. Confirmar versão mínima do ambiente no `doctor.php`. Se necessário, documentar extensão/compatibilidade em migration, sem assumir que a extensão foi habilitada manualmente.

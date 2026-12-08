@@ -1,0 +1,161 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        # UID/GID do usuário do host, para os arquivos criados pelo
+        # container terem o dono certo no bind mount.
+        PUID: "1000"
+        PGID: "1000"
+    container_name: financeiro_app_app
+    restart: unless-stopped
+    ports:
+      - "8002:80"
+    volumes:
+      - ./:/var/www/html
+      # Sobrepõe só o .env dentro do container com a versão de dev/docker,
+      # sem tocar no .env real do host. Escritas do instalador (EnvWriter)
+      # caem direto em .env.docker no host, por ser um bind mount.
+      - ./.env.docker:/var/www/html/.env
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    networks:
+      - financeiro_app
+
+  # Worker da fila (mesma imagem e codigo do app). Depois de mudar codigo de
+  # job: docker compose exec app php scripts/queue-restart.php
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PUID: "1000"
+        PGID: "1000"
+    container_name: financeiro_app_worker
+    restart: unless-stopped
+    user: www-data
+    command: php scripts/queue-work.php --queue=default,emails,files --sleep=3 --max-time=3600
+    volumes:
+      - ./:/var/www/html
+      - ./.env.docker:/var/www/html/.env
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    networks:
+      - financeiro_app
+
+  # Agendador do dev: roda scripts/schedule-run.php a cada minuto. Em producao, use o cron.
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PUID: "1000"
+        PGID: "1000"
+    container_name: financeiro_app_scheduler
+    restart: unless-stopped
+    user: www-data
+    command: php scripts/schedule-work.php
+    volumes:
+      - ./:/var/www/html
+      - ./.env.docker:/var/www/html/.env
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    networks:
+      - financeiro_app
+
+  db:
+    profiles: ["mysql"]
+    image: mysql:8.0
+    container_name: financeiro_app_db
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    # Precisam bater com DB_DATABASE/DB_USERNAME/DB_PASSWORD/DB_ROOT_PASSWORD
+    # em .env.docker.
+    environment:
+      MYSQL_DATABASE: app
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3308:3306"
+    volumes:
+      - financeiro_app_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - financeiro_app
+
+  # PostgreSQL é o banco padrão do projeto.
+  # Redis opcional para cache, fila e locks: docker compose --profile redis up -d
+  # e, no .env, CACHE_DRIVER/QUEUE_DRIVER/LOCK_DRIVER=redis com REDIS_HOST=redis.
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+    container_name: financeiro_app_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6381:6379"
+    volumes:
+      - financeiro_app_redis_data:/data
+    networks:
+      - financeiro_app
+
+  pgsql:
+    image: postgres:16
+    container_name: financeiro_app_pgsql
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: financeiro
+      POSTGRES_PASSWORD: financeiro_local
+    ports:
+      - "5434:5432"
+    volumes:
+      - financeiro_app_pgsql_data:/var/lib/postgresql/data
+      - ./docker/pgsql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U financeiro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - financeiro_app
+
+  # S3 compativel para desenvolvimento e testes: docker compose --profile s3 up -d
+  # Console em localhost:9011 (user/password12345). Testes: TEST_S3_ENDPOINT=http://minio:9000.
+  minio:
+    image: minio/minio:latest
+    profiles: ["s3"]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: user
+      MINIO_ROOT_PASSWORD: password12345
+    ports:
+      - "9010:9000"
+      - "9011:9001"
+    volumes:
+      - financeiro_app_minio_data:/data
+    networks:
+      - financeiro_app
+
+volumes:
+  financeiro_app_redis_data:
+    name: financeiro_app_redis_data
+  financeiro_app_mysql_data:
+    name: financeiro_app_mysql_data
+  financeiro_app_pgsql_data:
+    name: financeiro_app_pgsql_data
+  financeiro_app_minio_data:
+    name: financeiro_app_minio_data
+
+networks:
+  financeiro_app:
+    driver: bridge

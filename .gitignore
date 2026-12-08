@@ -1,0 +1,28 @@
+.env
+.env.install
+/public/uploads/*
+!/public/uploads/.gitkeep
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+!/storage/uploads/.htaccess
+/database/*.sql
+/vendor/
+/node_modules/
+/storage/logs/*
+/storage/credentials/
+!/storage/logs/.gitkeep
+/.idea/
+/.vscode/
+
+/.superpowers/
+
+# Artefatos locais de ferramentas de IA/agentes — estado de sessao, nao
+# conteudo do projeto. As skills em .claude/skills e .agents/skills ficam
+# versionadas de proposito, pra qualquer projeto derivado deste boilerplate
+# ja ter os fluxos disponiveis sem redescobri-los.
+/.claude/*
+!/.claude/skills/
+/.agents/*
+!/.agents/skills/
+/skills-lock.json
+.codex

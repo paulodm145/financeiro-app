@@ -1,0 +1,37 @@
+Options -Indexes
+
+# Acesso direto a uma pasta real (ex: uploads/) e barrado pelo Options
+# -Indexes acima antes do PHP entrar em cena — sem isso o visitante veria
+# a pagina 403 crua do Apache. Redireciona pra rota que reusa a mesma
+# pagina de erro estilizada do site. (Duplicado do .htaccess da raiz: esse
+# arquivo e o que vale quando o document root aponta direto pra public/,
+# como no ambiente Docker local.)
+ErrorDocument 403 /erro-acesso-negado
+
+RewriteEngine On
+
+# Apache em CGI/FastCGI (comum em hospedagem compartilhada) descarta o
+# cabecalho Authorization; isto o repassa ao PHP para o Bearer da API (ADR 0001).
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|jpg|jpeg|png|webp|svg|woff2?|ttf)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

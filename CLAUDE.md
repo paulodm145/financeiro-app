@@ -1,37 +1,41 @@
-# CLAUDE.md — Financeiro
+# Instruções para agentes
 
-## Contexto
-Aplicação financeira pessoal e empresarial baseada no boilerplate PHP puro de https://github.com/paulodm145/boiler_plate_php.
+## Objetivo
+Aplicação de gestão financeira pessoal e empresarial em PHP puro, derivada do boilerplate `paulodm145/boiler_plate_php`. A prioridade é reutilizar o núcleo existente, não reimplementar infraestrutura.
 
-## Regra principal: reutilizar o boilerplate
-Antes de criar infraestrutura, inspecione e reutilize os componentes existentes. Não reimplemente Router, Container, Database/PDO, Migrator, autenticação, CSRF, validação, sessão, logs, cache, filas, agendamento, cliente HTTP, storage, helpers, componentes JS ou testes se já houver solução adequada.
-Preserve MVC próprio, Services + Repositories, SQL puro nas migrations e ausência de framework/Composer, salvo decisão técnica documentada.
+## Regras obrigatórias
+- Leia `README.md` e os documentos de `docs/` antes de alterar o domínio.
+- Preserve a arquitetura e convenções do boilerplate: MVC próprio, autoload `App\\`, PDO, Container, Router, migrations SQL, Services, Repositories, FormRequests e testes próprios.
+- Não adicione Laravel, Composer, ORM externo ou dependências sem necessidade demonstrada.
+- PostgreSQL é o banco principal. Mantenha suporte a SQL PostgreSQL e teste migrations e consultas nele.
+- Não implemente várias fases de uma vez. Trabalhe na menor unidade funcional, com testes.
+- Toda tabela com dados financeiros ou pertencentes a uma conta deve ter `tenant_id NOT NULL`.
+- Toda consulta e gravação deve aplicar tenant do contexto autenticado. Nunca aceite `tenant_id` confiado diretamente do formulário/API.
+- Use PK numérica interna `BIGINT GENERATED ALWAYS AS IDENTITY` e UUID público `UUID NOT NULL UNIQUE` em entidades expostas por URL.
+- Relacionamentos entre entidades tenant-scoped devem proteger o tenant também na FK, preferencialmente com `UNIQUE (tenant_id, id)` e FK composta.
+- Valores monetários devem usar `NUMERIC`, nunca `FLOAT`/`REAL`.
+- Datas financeiras devem seguir timezone e regras documentadas; não converter silenciosamente datas importadas.
+- Não use IA para decidir duplicidade ou executar alterações financeiras. IA apenas sugere; usuário confirma.
+- Não armazene chave OpenAI em `settings` em texto puro. Criptografia com chave mestra fora do banco, via ambiente.
+- Não faça commit, push, merge, PR ou publicação sem autorização explícita do responsável.
+- Não inclua segredos, `.env`, dados reais ou extratos pessoais em commits.
 
-## Regras do projeto
-- PostgreSQL é o banco principal e obrigatório para desenvolvimento.
-- Multi-tenant single database desde a primeira migration.
-- Entidades persistidas de domínio terão PK interna BIGINT IDENTITY e UUID público UNIQUE, salvo exceção técnica documentada.
-- Nunca expor IDs incrementais em URLs ou respostas públicas.
-- Toda consulta/mutação de domínio deve respeitar tenant ativo e autorizado.
-- Não confiar em tenant_id enviado pelo cliente: derivar do contexto autenticado e validar associação/permissão.
-- Usar FKs compostas com tenant_id quando aplicável.
-- IA apenas sugere; não executa alterações financeiras.
-- Conciliação/duplicidade é determinística, não delegada à IA.
-- Segredos nunca entram no Git. Chave mestra de criptografia fica no ambiente.
-- Documentação e mensagens em português brasileiro; código simples, sem abstrações desnecessárias.
+## Arquitetura
+Controllers finos; FormRequests para validar entrada; Services para regras e transações; Repositories para SQL; Models apenas para conveniências do núcleo. Use `Database::transaction()` e `Database::afterCommit()` quando aplicável. Injeção de dependência deve ser registrada em `app/bindings.php` somente quando necessário.
 
-## Fluxo incremental
-1. Inspecionar boilerplate e documentar recursos a reutilizar.
-2. Portar/adaptar fundação e validar PostgreSQL.
-3. Implementar autenticação, tenants, membros e troca de contexto.
-4. Depois implementar módulos financeiros, um por vez.
-5. Testar cada mudança.
+## Uso do boilerplate
+Reaproveite Router/middlewares, Auth/CSRF, Container, Database/Dialects, Migrator, Models/QueryBuilder, Validator, FormRequest, Pagination/ListQuery, Logger/ErrorHandler, fila, scheduler, cache, locks, cliente HTTP, helpers, componentes JS, design system, instalador, testes e ferramentas CLI já existentes. Antes de criar alternativa, procure primeiro no núcleo.
 
-## Git
-- Usar branches de feature após inicialização.
-- Não fazer merge em main sem autorização explícita.
-- Não publicar credenciais, .env, dumps ou extratos.
-- Commits pequenos e semânticos. Não criar commits adicionais sem autorização específica.
+## Testes e validação
+- Rode `php -l` nos arquivos PHP alterados.
+- Use `scripts/test_install.php` e acrescente testes do domínio no runner existente.
+- Teste migrations e SQL no PostgreSQL; se tocar componentes multi-driver do boilerplate, preserve os testes MySQL quando aplicável.
+- Testes de tenant devem provar isolamento entre dois tenants, incluindo tentativa de acesso por UUID de outra conta.
+- Teste regras de transferência, cartão/fatura, importação idempotente e valores monetários.
 
-## Verificações
-Usar scripts e testes existentes. Não adicionar ferramentas antes de verificar as disponíveis. Documentar comandos e resultados reais; nunca afirmar que testes rodaram sem executá-los.
+## Processo
+1. Entenda a estrutura e os padrões existentes.
+2. Escreva/atualize plano curto e critérios de aceite.
+3. Implemente somente a fase autorizada.
+4. Teste e documente limitações.
+5. Informe arquivos, commits e testes executados. Não afirme teste executado se não o executou.

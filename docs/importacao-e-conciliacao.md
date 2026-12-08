@@ -21,10 +21,10 @@ Validar arquivo e conteúdo, limitar tamanho, normalizar encoding e datas com cu
 
 ## Primeira implementação
 
-- A tela de importação aceita CSV com cabeçalho e OFX SGML/XML, até 10 MB e 20 mil linhas.
+- A tela de importação aceita CSV com cabeçalho e OFX SGML/XML, até 10 MB e 5 mil linhas.
 - O usuário escolhe a conta bancária de destino e visualiza uma prévia antes de confirmar.
 - O parser reconhece colunas comuns de data, descrição, valor e ID externo; datas brasileiras e ISO; valores com vírgula decimal e separador de milhar.
-- Compras/débitos são importados como despesas; créditos como receitas, usando a categoria **A classificar**.
+- Compras/débitos são importados como despesas; créditos como receitas, usando a categoria **A classificar (importação)**.
 - Transferências OFX identificadas por TRNTYPE XFER não são classificadas automaticamente: exigem cadastro manual entre contas próprias.
 - O arquivo original não é mantido. O sistema guarda SHA-256, metadados do lote e valores brutos de cada linha para auditoria.
 - O mesmo arquivo na mesma conta é bloqueado pelo hash. Quando existe FITID/ID externo, há também unicidade por tenant + conta + ID.

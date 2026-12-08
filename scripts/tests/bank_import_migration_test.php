@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+it('cria lotes e linhas com integridade tenant e impede IDs externos repetidos',function():void{
+ $db=testDatabase();if($db->driver()!=='pgsql')return;
+ $db->pdo()->exec("CREATE TABLE tenants(id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY)");
+ $db->pdo()->exec("CREATE TABLE users(id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY)");
+ $db->pdo()->exec("CREATE TABLE bank_accounts(id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,tenant_id BIGINT NOT NULL,UNIQUE(tenant_id,id),FOREIGN KEY(tenant_id) REFERENCES tenants(id))");
+ $db->pdo()->exec("CREATE TABLE financial_transactions(id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,tenant_id BIGINT NOT NULL,account_id BIGINT NULL,UNIQUE(tenant_id,id))");
+ $db->pdo()->exec("INSERT INTO tenants DEFAULT VALUES");$db->pdo()->exec("INSERT INTO tenants DEFAULT VALUES");
+ $tenants=$db->fetchAll("SELECT id FROM tenants ORDER BY id");$a=(int)$tenants[0]['id'];$b=(int)$tenants[1]['id'];
+ $db->execute("INSERT INTO bank_accounts(tenant_id) VALUES(:t)",['t'=>$a]);$account=(int)$db->fetch("SELECT id FROM bank_accounts WHERE tenant_id=:t",['t'=>$a])['id'];
+ runMigrationFixture($db,'017_create_bank_imports.pgsql.sql');
+ $batch=$db->fetch("INSERT INTO bank_import_batches(tenant_id,account_id,file_sha256,original_filename,file_size,file_format,row_count,ready_count) VALUES(:t,:a,:hash,'extrato.ofx',100,'ofx',1,1) RETURNING id",['t'=>$a,'a'=>$account,'hash'=>str_repeat('a',64)]);
+ $batchId=(int)$batch['id'];
+ $db->execute("INSERT INTO financial_transactions(tenant_id,account_id,source,external_id,import_batch_id) VALUES(:t,:a,'import','FIT-1',:batch)",['t'=>$a,'a'=>$account,'batch'=>$batchId]);
+ $transaction=(int)$db->fetch("SELECT id FROM financial_transactions WHERE tenant_id=:t",['t'=>$a])['id'];
+ $db->execute("INSERT INTO bank_import_rows(tenant_id,batch_id,row_number,external_id,transaction_type,occurred_on,amount,description,raw_data,status,result_transaction_id) VALUES(:t,:batch,1,'FIT-1','expense','2026-12-05',10,'Mercado','{}','imported',:transaction)",['t'=>$a,'batch'=>$batchId,'transaction'=>$transaction]);
+ assertThrows(function()use($db,$a,$account,$batchId):void{$db->execute("INSERT INTO financial_transactions(tenant_id,account_id,source,external_id,import_batch_id) VALUES(:t,:a,'import','FIT-1',:batch)",['t'=>$a,'a'=>$account,'batch'=>$batchId]);},'o ID externo não pode ser importado duas vezes na mesma conta');
+ assertThrows(function()use($db,$b,$account):void{$db->execute("INSERT INTO bank_import_batches(tenant_id,account_id,file_sha256,original_filename,file_size,file_format) VALUES(:t,:a,:hash,'errado.csv',10,'csv')",['t'=>$b,'a'=>$account,'hash'=>str_repeat('b',64)]);},'lote não pode apontar para conta de outro tenant');
+});

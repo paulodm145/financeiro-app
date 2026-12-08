@@ -21,9 +21,11 @@
 - [ ] Executar migration e testes em PostgreSQL local.
 
 ## Fase 3 — Núcleo de lançamentos
-- Receitas, despesas, transferências e movimentos patrimoniais.
-- Regras de cartão e fatura.
-- Relatórios básicos e saldo.
+- [x] Receitas, despesas e transferências próprias.
+- [x] Despesas à vista e compras vinculadas a cartão.
+- [x] Situações pendente, confirmado e cancelado logicamente.
+- [x] Saldo calculado por conta e histórico recente com filtros.
+- [ ] Faturas, liquidação de cartão, edição e testes locais.
 
 ## Fase 4 — Importação e conciliação
 - CSV/OFX, hash de arquivo, idempotência e conciliação determinística.

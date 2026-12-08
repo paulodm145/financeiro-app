@@ -80,6 +80,9 @@ final class UserService
         if ($targetRole === 'owner' && $this->tenantRole !== 'owner') {
             return ServiceResult::fail('owner_protected', 'Somente o proprietário pode alterar os dados do proprietário.');
         }
+        if ($targetRole === 'admin' && $this->tenantRole !== 'owner') {
+            return ServiceResult::fail('forbidden', 'Somente o proprietário pode alterar outro administrador.');
+        }
         if ($this->tenants->countMemberships((int) $user['id']) > 1) {
             return ServiceResult::fail('shared_identity', 'Este usuário participa de outras contas. Alterar seus dados afetaria todas elas.');
         }

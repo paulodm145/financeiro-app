@@ -14,6 +14,7 @@ final class UserService
 {
     private UserRepository $users;
     private TenantRepository $tenants;
+    private Database $database;
     private ?int $tenantId;
     private ?string $tenantRole;
 
@@ -23,8 +24,9 @@ final class UserService
         ?TenantRepository $tenants = null,
         ?string $tenantRole = null
     ) {
-        $this->users = $users ?? new UserRepository();
-        $this->tenants = $tenants ?? new TenantRepository();
+        $this->database = $users?->database() ?? $tenants?->database() ?? Database::shared();
+        $this->users = $users ?? new UserRepository($this->database);
+        $this->tenants = $tenants ?? new TenantRepository($this->database);
         $this->tenantId = $tenantId;
         $this->tenantRole = $tenantRole;
     }
@@ -58,7 +60,7 @@ final class UserService
             return ServiceResult::fail('email_taken', 'Este e-mail já está em uso.');
         }
 
-        Database::shared()->transaction(function () use ($data): void {
+        $this->database->transaction(function () use ($data): void {
             $this->users->create($data);
             $created = $this->users->findByEmail($data['email']);
             if ($created === null) {
@@ -124,7 +126,7 @@ final class UserService
             return ServiceResult::fail('forbidden', 'Somente o proprietário pode remover outro administrador.');
         }
 
-        Database::shared()->transaction(function () use ($user): void {
+        $this->database->transaction(function () use ($user): void {
             $this->databaseDeleteMembership((int) $user['id']);
             if ($this->tenants->countMemberships((int) $user['id']) === 0) {
                 $this->users->delete((int) $user['id']);
@@ -136,7 +138,7 @@ final class UserService
 
     private function databaseDeleteMembership(int $userId): void
     {
-        Database::shared()->execute(
+        $this->database->execute(
             'DELETE FROM tenant_users WHERE tenant_id = :tenant_id AND user_id = :user_id',
             ['tenant_id' => $this->tenantId, 'user_id' => $userId]
         );

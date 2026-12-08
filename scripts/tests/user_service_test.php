@@ -24,12 +24,29 @@ function usersTable(): \App\Database\Database
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
 
+    fixtureExec($db,
+        'CREATE TABLE tenants (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            uuid CHAR(36) NOT NULL UNIQUE,
+            name VARCHAR(160) NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    fixtureExec($db,
+        'CREATE TABLE tenant_users (
+            tenant_id INT UNSIGNED NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
+            role VARCHAR(20) NOT NULL,
+            PRIMARY KEY (tenant_id, user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    fixtureExec($db, "INSERT INTO tenants (name, uuid) VALUES ('Conta de teste', '11111111-1111-4111-8111-111111111111')");
+
     return $db;
 }
 
 function userService(\App\Database\Database $db): UserService
 {
-    return new UserService(new UserRepository($db));
+    return new UserService(new UserRepository($db), 1, new \\App\\Repositories\\TenantRepository($db), 'owner');
 }
 
 function seedUser(UserService $service, string $name, string $email): array

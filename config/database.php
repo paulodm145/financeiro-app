@@ -7,15 +7,15 @@ use App\Core\Env;
 // DB_CONNECTION escolhe qual vale. Use Database::connection('apelido') para
 // uma conexao extra.
 return [
-    'default' => Env::get('DB_CONNECTION', 'mysql'),
+    'default' => Env::get('DB_CONNECTION', 'pgsql'),
 
     'connections' => [
         'mysql' => [
             'driver' => 'mysql',
             'host' => Env::get('DB_HOST', '127.0.0.1'),
-            'port' => Env::get('DB_PORT', '3306'),
+            'port' => Env::get('DB_PORT', '5432'),
             'database' => Env::get('DB_DATABASE', 'app'),
-            'username' => Env::get('DB_USERNAME', 'root'),
+            'username' => Env::get('DB_USERNAME', 'financeiro'),
             'password' => Env::get('DB_PASSWORD', ''),
             'charset' => Env::get('DB_CHARSET', 'utf8mb4'),
         ],

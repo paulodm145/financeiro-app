@@ -339,11 +339,11 @@ class InstallController
     private function currentValues(): array
     {
         $defaults = [
-            'APP_NAME' => 'App Boilerplate',
+            'APP_NAME' => 'Financeiro',
             'APP_URL' => $this->guessUrl(),
-            'DB_CONNECTION' => 'mysql',
+            'DB_CONNECTION' => 'pgsql',
             'DB_HOST' => 'localhost',
-            'DB_PORT' => '3306',
+            'DB_PORT' => '5432',
             'DB_DATABASE' => '',
             'DB_USERNAME' => '',
             'DB_PASSWORD' => '',

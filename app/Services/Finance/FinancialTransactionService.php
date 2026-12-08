@@ -59,7 +59,7 @@ final class FinancialTransactionService
  {
   if($this->tenant<1||preg_match('/^[0-9a-f-]{36}$/i',$uuid)!==1)return ServiceResult::fail('invalid_transaction','Lançamento inválido.');
   $item=$this->repo->find($this->tenant,$uuid);if(!$item)return ServiceResult::fail('not_found','Lançamento não encontrado.');
-  $card=$item['credit_card_id']!==null?$this->repo->cardById($this->tenant,(int)$item['credit_card_id']):null;
+  $card=$item['credit_card_id']!==null&&$item['status']==='posted'?$this->repo->cardById($this->tenant,(int)$item['credit_card_id']):null;
   $cycle=$card?CreditCardCycle::forDate((string)$item['occurred_on'],(int)$card['closing_day'],(int)$card['due_day']):null;
   try{$this->db->transaction(function()use($uuid,$card,$cycle):void{if($card!==null&&$cycle!==null){$status=$this->invoiceRepo->invoiceStatusForUpdate($this->tenant,(int)$card['id'],$cycle);if($status!==null&&$status!=='open')throw new \DomainException('Não é possível cancelar uma compra de uma fatura já fechada.');}$this->repo->cancel($this->tenant,$uuid);});}catch(\DomainException $e){return ServiceResult::fail('invoice_closed',$e->getMessage());}
   return ServiceResult::ok();

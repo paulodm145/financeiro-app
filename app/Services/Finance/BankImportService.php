@@ -19,7 +19,7 @@ final class BankImportService
   $account=$this->repo->account($this->tenant,$accountUuid);if(!$account)return ServiceResult::fail('account_required','Selecione uma conta ativa.');
   $hash=hash('sha256',$content);if($this->repo->findBatchByHash($this->tenant,(int)$account['id'],$hash))return ServiceResult::fail('duplicate_file','Este arquivo já foi enviado para esta conta.');
   $parsed=$this->parser->parse($content,$format);if($parsed['error']!==null)return ServiceResult::fail('parse_error',(string)$parsed['error']);
-  if(count($parsed['rows'])===0)return ServiceResult::fail('empty_statement','Nenhuma transação foi encontrada.');
+  if(count($parsed['rows'])===0)return ServiceResult::fail('empty_statement','Nenhuma transação foi encontrada.');if(count($parsed['rows'])>20000)return ServiceResult::fail('too_many_rows','O arquivo excede o limite de 20 mil linhas por importação.');
   $seen=[];$ready=0;$duplicates=0;$invalid=0;
   foreach($parsed['rows'] as &$row){
    if($row['status']==='invalid'){$invalid++;continue;}
@@ -51,7 +51,7 @@ final class BankImportService
    $rows=$this->repo->readyRows($this->tenant,(int)$batch['id']);if(!$rows)return ServiceResult::fail('no_ready_rows','Não há linhas prontas para importar.');
    $category=$this->repo->categoryToClassify($this->tenant);$imported=0;
    foreach($rows as $row){$transaction=$this->repo->importTransaction($this->tenant,$row,(int)$batch['account_id'],$category,(int)$batch['id'],$this->userId);if($transaction===null){$this->repo->markRowDuplicate($this->tenant,(int)$row['id']);continue;}$this->repo->markRowImported($this->tenant,(int)$row['id'],$transaction);$imported++;}
-   $this->repo->finishBatch($this->tenant,(int)$batch['id'],$imported);
+   $raceDuplicates=count($rows)-$imported;$this->repo->finishBatch($this->tenant,(int)$batch['id'],$imported,$raceDuplicates);
    return ServiceResult::ok(['imported'=>$imported,'duplicates'=>(int)$batch['duplicate_count']+count($rows)-$imported]);
   });}catch(\Throwable $e){return ServiceResult::fail('import_failed','Não foi possível concluir a importação. Nenhum lançamento parcial foi confirmado.');}
  }

@@ -28,7 +28,7 @@ final class OpenAIClient
   $options=[
    CURLOPT_RETURNTRANSFER=>true,CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_HTTPHEADER=>$headers,
    CURLOPT_CONNECTTIMEOUT=>max(1,(int)Env::get('HTTP_CONNECT_TIMEOUT','10')),
-   CURLOPT_TIMEOUT=>max(5,(int)Env::get('OPENAI_HTTP_TIMEOUT','35')),
+   CURLOPT_TIMEOUT=>max(5,(int)Env::get('OPENAI_HTTP_TIMEOUT',Env::get('HTTP_TIMEOUT','35'))),
    CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,
    CURLOPT_USERAGENT=>trim((string)Env::get('APP_NAME','Financeiro')).'/OpenAI-Integration'
   ];

@@ -30,7 +30,10 @@
 - [ ] Edição de lançamentos e testes locais.
 
 ## Fase 4 — Importação e conciliação
-- CSV/OFX, hash de arquivo, idempotência e conciliação determinística.
+- [x] Leitura de CSV e OFX com prévia e confirmação.
+- [x] Idempotência por hash do arquivo e ID externo confiável.
+- [x] Categoria padrão de classificação e rastreio de lote/linha.
+- [ ] Conciliação manual, associação com lançamentos existentes e sugestões de duplicidade.
 
 ## Fase 5 — Investimentos e patrimônio
 - Posições e atualizações manuais, histórico e rentabilidade.

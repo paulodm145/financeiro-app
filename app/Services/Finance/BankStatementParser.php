@@ -38,7 +38,7 @@ final class BankStatementParser
  }
  private function parseDate(string $value):?string
  {
-  $value=trim($value);if(preg_match('/^(\d{4})(\d{2})(\d{2})/',$value,$m))$value=$m[1].'-'.$m[2].'-'.$m[3];
+  $value=trim($value);if(preg_match('/^(\d{4}-\d{2}-\d{2})/',$value,$iso))$value=$iso[1];if(preg_match('/^(\d{4})(\d{2})(\d{2})/',$value,$m))$value=$m[1].'-'.$m[2].'-'.$m[3];
   foreach(['!Y-m-d','!d/m/Y','!d-m-Y','!Y/m/d'] as $format){$date=\DateTimeImmutable::createFromFormat($format,$value);if($date&&$date->format(substr($format,1))===$value)return $date->format('Y-m-d');}
   return null;
  }

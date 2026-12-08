@@ -28,7 +28,7 @@ final class BankStatementParser
   preg_match_all('/<STMTTRN\b[^>]*>(.*?)(?=<STMTTRN\b|<\/BANKTRANLIST>|<\/STMTRS>)/is',$content,$matches);
   if(empty($matches[1]))return ['rows'=>[],'error'=>'Nenhuma transação STMTTRN foi encontrada no OFX.'];
   $rows=[];$line=0;
-  foreach($matches[1] as $block){$line++;$date=$this->parseDate($this->tag($block,'DTPOSTED'));$description=trim($this->tag($block,'NAME'))?:trim($this->tag($block,'MEMO'));$money=$this->parseMoney($this->tag($block,'TRNAMT'));$external=trim($this->tag($block,'FITID'));$raw=['TRNTYPE'=>$this->tag($block,'TRNTYPE'),'DTPOSTED'=>$this->tag($block,'DTPOSTED'),'TRNAMT'=>$this->tag($block,'TRNAMT'),'FITID'=>$external,'NAME'=>$this->tag($block,'NAME'),'MEMO'=>$this->tag($block,'MEMO')];$rows[]=$this->normalizedRow($line,$date,$description,$money,$external,$raw);}
+  foreach($matches[1] as $block){$line++;$date=$this->parseDate($this->tag($block,'DTPOSTED'));$description=trim($this->tag($block,'NAME'))?:trim($this->tag($block,'MEMO'));$money=$this->parseMoney($this->tag($block,'TRNAMT'));$external=trim($this->tag($block,'FITID'));$raw=['TRNTYPE'=>$this->tag($block,'TRNTYPE'),'DTPOSTED'=>$this->tag($block,'DTPOSTED'),'TRNAMT'=>$this->tag($block,'TRNAMT'),'FITID'=>$external,'NAME'=>$this->tag($block,'NAME'),'MEMO'=>$this->tag($block,'MEMO')];$normalized=$this->normalizedRow($line,$date,$description,$money,$external,$raw);$kind=isset($map['kind'])?$this->normalizeHeader((string)($values[$map['kind']]??'')):'';if(in_array($kind,['transfer','xfer','transferencia','transferencias'],true)){$normalized['status']='invalid';$normalized['error_message']='Transferência deve ser cadastrada entre contas próprias, manualmente.';}$rows[]=$normalized;}
   return ['rows'=>$rows,'error'=>null];
  }
  private function normalizedRow(int $line,?string $date,string $description,?array $money,string $external,array $raw):array
@@ -64,10 +64,10 @@ final class BankStatementParser
  private function headerField(string $header):?string
  {
   $aliases=[
-   'date'=>['date','data','dtposted','data_lancamento','data_de_lancamento','lancamento','data_movimento'],
-   'description'=>['description','descricao','historico','history','memo','name','estabelecimento','detalhe'],
-   'amount'=>['amount','valor','value','valor_lancamento','valor_da_transacao','montante'],
-   'external_id'=>['external_id','id','fitid','transaction_id','identificador','codigo','referencia','reference']
+   'date'=>['date','data','dtposted','data_lancamento','data_de_lancamento','lancamento','data_movimento','data_transacao','data_da_transacao','dt_lancamento','data_contabil'],
+   'description'=>['description','descricao','historico','history','memo','name','estabelecimento','detalhe','descricao_historico','favorecido','descricao_da_transacao'],
+   'amount'=>['amount','valor','value','valor_lancamento','valor_da_transacao','montante','valor_r','valor_rs','valor_operacao','valor_da_operacao'],
+   'external_id'=>['external_id','id','fitid','transaction_id','identificador','codigo','referencia','reference','id_transacao','id_lancamento','documento','numero_documento','codigo_transacao'],\n   'kind'=>['type','tipo','transaction_type','tipo_transacao','natureza']
   ];
   foreach($aliases as $field=>$names)if(in_array($header,$names,true))return $field;return null;
  }

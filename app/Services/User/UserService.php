@@ -31,11 +31,17 @@ final class UserService
 
     public function list(ListQuery $list): Page
     {
+        if ($this->tenantId === null) {
+            return new Page([], 0, 1, $list->perPage());
+        }
         return $this->users->paginate($list, $this->tenantId);
     }
 
     public function find(string $uuid): ?array
     {
+        if ($this->tenantId === null) {
+            return null;
+        }
         $user = $this->users->findByUuid($uuid, $this->tenantId);
         return $user === null ? null : $this->publicFields($user);
     }

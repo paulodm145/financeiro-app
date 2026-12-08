@@ -46,14 +46,14 @@ return function (Router $router): void {
     $router->get('/admin/users/{userUuid}/edit', [AdminUserController::class, 'edit'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
     $router->post('/admin/users/{userUuid}/edit', [AdminUserController::class, 'update'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
     $router->post('/admin/users/{userUuid}/delete', [AdminUserController::class, 'delete'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
-    $router->get('/admin/settings', [AdminSettingController::class, 'edit'], [RequireAuth::class, RequireTenant::class]);
-    $router->post('/admin/settings', [AdminSettingController::class, 'update'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
-    $router->get('/admin/atualizar', [AdminUpdateController::class, 'show'], [RequireAuth::class, RequireTenant::class]);
+    $router->get('/admin/settings', [AdminSettingController::class, 'edit'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
+    $router->post('/admin/settings', [AdminSettingController::class, 'update'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
+    $router->get('/admin/atualizar', [AdminUpdateController::class, 'show'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
     // Chamada so via fetch() pelo polling de public/assets/js/migrate-progress.js:
     // RequireAuthJson devolve 401 JSON ("sessao expirou, faca login") em vez do
     // redirect HTML do RequireAuth, e vem antes do CSRF porque sessao expirada
     // tambem nao tem token.
-    $router->post('/admin/atualizar/run', [AdminUpdateController::class, 'run'], [RequireAuthJson::class, RequireTenant::class, VerifyCsrfToken::class]);
+    $router->post('/admin/atualizar/run', [AdminUpdateController::class, 'run'], [RequireAuthJson::class, RequireTenant::class, RequireTenantAdmin::class, VerifyCsrfToken::class]);
 
     // Design system: vitrine viva dos componentes, so fora de producao (APP_ENV != production).
     $router->get('/admin/design-system', [AdminDesignSystemController::class, 'show'], [RequireAuth::class, RequireTenant::class, RequireDevelopment::class]);

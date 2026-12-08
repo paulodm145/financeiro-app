@@ -20,8 +20,10 @@ use App\Http\Menu\Menu;
 return function (Menu $menu): void {
     $menu->item('Painel', '/admin', 'gauge');
     $menu->item('Minhas contas', '/admin/tenants', 'building-2');
-    $menu->item('Usuários', '/admin/users', 'users');
-    $menu->item('Configurações', '/admin/settings', 'gear');
+    $menu->item('Usuários', '/admin/users', 'users')
+        ->when(static fn (): bool => in_array(\\App\\Core\\Auth::tenant()['role'] ?? '', ['owner', 'admin'], true));
+    $menu->item('Configurações', '/admin/settings', 'gear')
+        ->when(static fn (): bool => in_array(\\App\\Core\\Auth::tenant()['role'] ?? '', ['owner', 'admin'], true));
 
     $menu->section('Desenvolvimento', function (Menu $menu): void {
         $menu->item('Design system', '/admin/design-system', 'palette');

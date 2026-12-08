@@ -19,6 +19,7 @@ use App\Http\Menu\Menu;
  */
 return function (Menu $menu): void {
     $menu->item('Painel', '/admin', 'gauge');
+    $menu->item('Minhas contas', '/admin/tenants', 'building-2');
     $menu->item('Usuários', '/admin/users', 'users');
     $menu->item('Configurações', '/admin/settings', 'gear');
 

@@ -9,7 +9,8 @@ it('cria lotes e linhas com integridade tenant e impede IDs externos repetidos',
  $db->pdo()->exec("INSERT INTO tenants DEFAULT VALUES");$db->pdo()->exec("INSERT INTO tenants DEFAULT VALUES");
  $tenants=$db->fetchAll("SELECT id FROM tenants ORDER BY id");$a=(int)$tenants[0]['id'];$b=(int)$tenants[1]['id'];
  $db->execute("INSERT INTO bank_accounts(tenant_id) VALUES(:t)",['t'=>$a]);$account=(int)$db->fetch("SELECT id FROM bank_accounts WHERE tenant_id=:t",['t'=>$a])['id'];
- runMigrationFixture($db,'017_create_bank_imports.pgsql.sql');\n runMigrationFixture($db,'018_add_transaction_reconciliation.pgsql.sql');
+ runMigrationFixture($db,'017_create_bank_imports.pgsql.sql');
+ runMigrationFixture($db,'018_add_transaction_reconciliation.pgsql.sql');
  $batch=$db->fetch("INSERT INTO bank_import_batches(tenant_id,account_id,file_sha256,original_filename,file_size,file_format,row_count,ready_count) VALUES(:t,:a,:hash,'extrato.ofx',100,'ofx',1,1) RETURNING id",['t'=>$a,'a'=>$account,'hash'=>str_repeat('a',64)]);
  $batchId=(int)$batch['id'];
  $db->execute("INSERT INTO financial_transactions(tenant_id,account_id,source,external_id,import_batch_id,import_account_id,reconciliation_status) VALUES(:t,:a,'import','FIT-1',:batch,:a,'pending')",['t'=>$a,'a'=>$account,'batch'=>$batchId]);

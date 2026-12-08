@@ -18,3 +18,15 @@ Manter estados pendente, conciliado, ignorado e possível duplicidade. Permitir 
 
 ## Segurança
 Validar arquivo e conteúdo, limitar tamanho, normalizar encoding e datas com cuidado. Arquivos devem ficar fora da raiz pública e sempre vinculados ao tenant.
+
+## Primeira implementação
+
+- A tela de importação aceita CSV com cabeçalho e OFX SGML/XML, até 10 MB e 20 mil linhas.
+- O usuário escolhe a conta bancária de destino e visualiza uma prévia antes de confirmar.
+- O parser reconhece colunas comuns de data, descrição, valor e ID externo; datas brasileiras e ISO; valores com vírgula decimal e separador de milhar.
+- Compras/débitos são importados como despesas; créditos como receitas, usando a categoria **A classificar**.
+- Transferências OFX identificadas por TRNTYPE XFER não são classificadas automaticamente: exigem cadastro manual entre contas próprias.
+- O arquivo original não é mantido. O sistema guarda SHA-256, metadados do lote e valores brutos de cada linha para auditoria.
+- O mesmo arquivo na mesma conta é bloqueado pelo hash. Quando existe FITID/ID externo, há também unicidade por tenant + conta + ID.
+- Sem ID externo confiável, arquivos diferentes não são deduplicados por data, valor e descrição. Linhas potencialmente iguais devem ser conferidas pelo usuário.
+- A importação cria lançamentos confirmados e registra o lote de origem; linhas duplicadas ou inválidas ficam fora da confirmação.

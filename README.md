@@ -73,6 +73,7 @@ docker compose exec app php scripts/test_install.php
 - [Importação e conciliação](docs/importacao-e-conciliacao.md)
 - [Investimentos e patrimônio](docs/investimentos-e-patrimonio.md)
 - [IA assistiva](docs/inteligencia-artificial.md)
+- [Configuração OpenAI](docs/configuracao-openai.md)
 - [Segurança](docs/seguranca.md)
 - [Roadmap](docs/roadmap.md)
 - [Decisões de arquitetura](docs/adr/)

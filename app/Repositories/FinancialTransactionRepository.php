@@ -41,5 +41,6 @@ final class FinancialTransactionRepository extends Repository
  }
  public function category(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,category_type FROM categories WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
  public function account(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,currency FROM bank_accounts WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
- public function cardById(int $tenant,int $id):?array{return $this->database->fetch("SELECT id,closing_day,due_day FROM credit_cards WHERE tenant_id=:t AND id=:id",['t'=>$tenant,'id'=>$id]);}\n public function card(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,closing_day,due_day FROM credit_cards WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
+ public function cardById(int $tenant,int $id):?array{return $this->database->fetch("SELECT id,closing_day,due_day FROM credit_cards WHERE tenant_id=:t AND id=:id",['t'=>$tenant,'id'=>$id]);}
+ public function card(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,closing_day,due_day FROM credit_cards WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
 }

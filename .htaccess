@@ -1,0 +1,38 @@
+Options -Indexes
+
+# Acesso direto a uma pasta real (ex: /assets/) e barrado pelo Options
+# -Indexes acima antes mesmo do PHP entrar em cena — sem isso o visitante
+# veria a pagina 403 crua do Apache. Redireciona pra rota que reusa a mesma
+# pagina de erro estilizada do site.
+ErrorDocument 403 /erro-acesso-negado
+
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+RewriteEngine On
+
+# Apache em CGI/FastCGI (comum em hospedagem compartilhada) descarta o
+# cabecalho Authorization; isto o repassa ao PHP para o Bearer da API (ADR 0001).
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+
+RewriteRule ^(\.env|\.env\.install)$ - [F,L]
+RewriteRule ^(app|config|database|scripts|storage|lib|docs|docker)/ - [F,L]
+# Quando o document root e a raiz do projeto (hospedagem compartilhada),
+# nada fora de public/ deve ser servido direto: arquivos ocultos, codigo e
+# documentacao da raiz.
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+RewriteRule ^(routes\.php|schedule\.php|.*\.(md|yml|yaml|sql|sh|lock|example|docker))$ - [F,L]
+
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]
+RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -d
+RewriteRule ^(.*)$ public/$1 [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ public/index.php [QSA,L]

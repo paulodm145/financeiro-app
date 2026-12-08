@@ -38,11 +38,6 @@ final class TenantService
     /** Retorna a conta somente se o usuário informado for membro dela. */
     public function findForUserByUuid(int $userId, string $tenantUuid): ?array
     {
-        $user = (new \App\Repositories\UserRepository($this->database))->find($userId);
-        if ($user === null) {
-            return null;
-        }
-
-        return $this->tenants->findForUserByUuid((string) $user['uuid'], $tenantUuid);
+        return $this->tenants->findForUserByIdAndTenantUuid($userId, $tenantUuid);
     }
 }

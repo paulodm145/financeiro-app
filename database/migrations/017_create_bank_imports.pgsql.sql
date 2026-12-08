@@ -51,7 +51,9 @@ CREATE TABLE bank_import_rows (
  created_at TIMESTAMP(0) NOT NULL DEFAULT CURRENT_TIMESTAMP,
  CONSTRAINT bank_import_rows_tenant_batch_row_unique UNIQUE(tenant_id,batch_id,row_number),
  CONSTRAINT bank_import_rows_batch_fk FOREIGN KEY(tenant_id,batch_id) REFERENCES bank_import_batches(tenant_id,id) ON DELETE CASCADE,
- CONSTRAINT bank_import_rows_transaction_fk FOREIGN KEY(tenant_id,result_transaction_id) REFERENCES financial_transactions(tenant_id,id) ON DELETE RESTRICT
+ CONSTRAINT bank_import_rows_transaction_fk FOREIGN KEY(tenant_id,result_transaction_id) REFERENCES financial_transactions(tenant_id,id) ON DELETE RESTRICT,
+ CONSTRAINT bank_import_rows_ready_data_check CHECK(status NOT IN ('ready','imported') OR (transaction_type IS NOT NULL AND occurred_on IS NOT NULL AND amount IS NOT NULL AND description IS NOT NULL)),
+ CONSTRAINT bank_import_rows_imported_transaction_check CHECK(status <> 'imported' OR result_transaction_id IS NOT NULL)
 );
 CREATE INDEX bank_import_rows_batch_status_idx ON bank_import_rows(tenant_id,batch_id,status,row_number);
 CREATE INDEX bank_import_rows_external_id_idx ON bank_import_rows(tenant_id,external_id) WHERE external_id IS NOT NULL;

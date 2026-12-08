@@ -26,7 +26,8 @@
 - [x] Situações pendente, confirmado e cancelado logicamente.
 - [x] Confirmação de lançamentos pendentes e saldo calculado por conta.
 - [x] Histórico recente com filtros por tipo e período.
-- [ ] Faturas, liquidação de cartão, edição e testes locais.
+- [x] Faturas por ciclo, fechamento e pagamentos parciais/totais sem duplicar despesas.
+- [ ] Edição de lançamentos e testes locais.
 
 ## Fase 4 — Importação e conciliação
 - CSV/OFX, hash de arquivo, idempotência e conciliação determinística.

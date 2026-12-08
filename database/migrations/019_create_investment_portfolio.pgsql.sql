@@ -31,10 +31,10 @@ CREATE TABLE investment_positions (
  created_at TIMESTAMP(0) NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at TIMESTAMP(0) NOT NULL DEFAULT CURRENT_TIMESTAMP,
  CONSTRAINT investment_positions_tenant_id_unique UNIQUE(tenant_id,id),
- CONSTRAINT investment_positions_asset_custodian_unique UNIQUE(tenant_id,asset_id,custodian),
  CONSTRAINT investment_positions_tenant_fk FOREIGN KEY(tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
  CONSTRAINT investment_positions_asset_fk FOREIGN KEY(tenant_id,asset_id) REFERENCES investment_assets(tenant_id,id) ON DELETE RESTRICT
 );
+CREATE UNIQUE INDEX investment_positions_asset_custodian_unique ON investment_positions(tenant_id,asset_id,LOWER(custodian));
 CREATE INDEX investment_positions_tenant_active_idx ON investment_positions(tenant_id,active,asset_id);
 CREATE TABLE investment_valuations (
  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

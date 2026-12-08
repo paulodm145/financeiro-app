@@ -24,8 +24,8 @@ final class BankImportRepository extends Repository
  public function readyRows(int $tenant,int $batch):array{return $this->database->fetchAll("SELECT id,row_number,external_id,transaction_type,occurred_on,amount,description FROM bank_import_rows WHERE tenant_id=:t AND batch_id=:batch AND status='ready' ORDER BY row_number FOR UPDATE",['t'=>$tenant,'batch'=>$batch]);}
  public function categoryToClassify(int $tenant):int
  {
-  $this->database->execute("INSERT INTO categories(tenant_id,name,category_type) VALUES(:t,'A classificar','both') ON CONFLICT DO NOTHING",['t'=>$tenant]);
-  return (int)$this->database->fetch("SELECT id FROM categories WHERE tenant_id=:t AND parent_id IS NULL AND LOWER(name)=LOWER('A classificar')",['t'=>$tenant])['id'];
+  $this->database->execute("INSERT INTO categories(tenant_id,name,category_type) VALUES(:t,'A classificar (importação)','both') ON CONFLICT DO NOTHING",['t'=>$tenant]);
+  return (int)$this->database->fetch("SELECT id FROM categories WHERE tenant_id=:t AND parent_id IS NULL AND LOWER(name)=LOWER('A classificar (importação)') AND category_type='both'",['t'=>$tenant])['id'];
  }
  public function importTransaction(int $tenant,array $row,int $account,int $category,int $batch,?int $user):?int
  {

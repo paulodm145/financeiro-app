@@ -17,7 +17,7 @@ final class InvestmentService
   if($this->tenant<1)return ServiceResult::fail('tenant_required','Selecione uma conta.');
   $name=trim((string)($input['name']??''));$ticker=strtoupper(trim((string)($input['ticker']??'')));$type=(string)($input['asset_type']??'other');$currency=strtoupper(trim((string)($input['currency']??'BRL')));
   if($name===''||mb_strlen($name)>160)return ServiceResult::fail('invalid_name','Informe o nome do ativo com até 160 caracteres.');
-  if($ticker!==''&&(mb_strlen($ticker)>30||preg_match('/^[A-Z0-9.\\^-]+$/',$ticker)!==1))return ServiceResult::fail('invalid_ticker','Informe um ticker com letras, números, ponto, hífen ou acento circunflexo, até 30 caracteres.');
+  if($ticker!==''&&(mb_strlen($ticker)>30||preg_match('/^[A-Z0-9.^-]+$/',$ticker)!==1))return ServiceResult::fail('invalid_ticker','Informe um ticker com letras, números, ponto, hífen ou acento circunflexo, até 30 caracteres.');
   if(!in_array($type,['fixed_income','stock','fund','treasury','crypto','private_pension','other'],true))return ServiceResult::fail('invalid_type','Tipo de ativo inválido.');
   if(preg_match('/^[A-Z]{3}$/',$currency)!==1)return ServiceResult::fail('invalid_currency','Informe uma moeda ISO de três letras.');
   try{$this->repo->createAsset($this->tenant,['name'=>$name,'ticker'=>$ticker,'type'=>$type,'currency'=>$currency]);return ServiceResult::ok();}
@@ -29,7 +29,7 @@ final class InvestmentService
   $asset=$this->repo->asset($this->tenant,trim((string)($input['asset_uuid']??'')));if(!$asset)return ServiceResult::fail('asset_required','Selecione um ativo cadastrado.');
   $data=$this->positionInput($input);if($data instanceof ServiceResult)return $data;
   try{$this->db->transaction(fn()=>$this->repo->createPosition($this->tenant,(int)$asset['id'],$data,$this->userId));return ServiceResult::ok();}
-  catch(\PDOException $e){if(($e->errorInfo[0]??'')==='23505')return ServiceResult::fail('duplicate_position','Já existe uma posição desse ativo para essa instituição/custodiante.');throw $e;}
+  catch(\PDOException $e){if(($e->errorInfo[0]??'')==='23505')return ServiceResult::fail('duplicate_position','Já existe uma posição desse ativo para essa instituição/custodiante.');if(($e->errorInfo[0]??'')==='22003')return ServiceResult::fail('value_overflow','Os valores informados excedem o limite suportado.');throw $e;}
  }
  public function updatePosition(string $uuid,array $input):ServiceResult
  {

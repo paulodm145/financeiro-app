@@ -30,7 +30,7 @@ final class CreditCardInvoiceRepository extends Repository
  public function accounts(int $tenant):array{return $this->database->fetchAll("SELECT uuid,name,currency FROM bank_accounts WHERE tenant_id=:t AND active=TRUE ORDER BY name",['t'=>$tenant]);}
  public function invoiceForUpdate(int $tenant,string $uuid):?array
  {
-  return $this->database->fetch("SELECT i.id,i.status,
+  return $this->database->fetch("SELECT i.id,i.status,i.closing_on,
    COALESCE((SELECT SUM(t.amount) FROM financial_transactions t WHERE t.tenant_id=i.tenant_id AND t.credit_card_id=i.credit_card_id AND t.transaction_type='expense' AND t.status='posted' AND t.occurred_on BETWEEN i.period_start AND i.period_end),0) AS total_amount,
    COALESCE((SELECT SUM(p.amount) FROM credit_card_invoice_payments p WHERE p.tenant_id=i.tenant_id AND p.invoice_id=i.id AND p.status='posted'),0) AS paid_amount,
    COALESCE((SELECT SUM(t.amount) FROM financial_transactions t WHERE t.tenant_id=i.tenant_id AND t.credit_card_id=i.credit_card_id AND t.transaction_type='expense' AND t.status='posted' AND t.occurred_on BETWEEN i.period_start AND i.period_end),0)-COALESCE((SELECT SUM(p.amount) FROM credit_card_invoice_payments p WHERE p.tenant_id=i.tenant_id AND p.invoice_id=i.id AND p.status='posted'),0) AS outstanding_amount

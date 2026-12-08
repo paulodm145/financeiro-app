@@ -337,6 +337,7 @@ require_once __DIR__ . '/tests/user_password_test.php';
 require_once __DIR__ . '/tests/user_service_test.php';
 require_once __DIR__ . '/tests/tenant_migration_test.php';
 require_once __DIR__ . '/tests/finance_catalog_migration_test.php';
+require_once __DIR__ . '/tests/financial_transactions_migration_test.php';
 require_once __DIR__ . '/tests/validator_test.php';
 foreach ($GLOBALS['test_temp_dirs'] as $dir) {
     removeDir($dir);

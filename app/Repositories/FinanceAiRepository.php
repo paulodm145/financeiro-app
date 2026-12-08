@@ -14,7 +14,7 @@ final class FinanceAiRepository extends Repository
  {
   return $this->database->fetch("SELECT id,uuid,transaction_type,description,amount,occurred_on,category_id,status,COALESCE((SELECT currency FROM bank_accounts a WHERE a.tenant_id=t.tenant_id AND a.id=t.account_id),'BRL') currency FROM financial_transactions t WHERE t.tenant_id=:t AND t.uuid=:uuid AND t.status='posted' AND t.transaction_type IN ('income','expense') AND NOT EXISTS(SELECT 1 FROM ai_category_suggestions s WHERE s.tenant_id=t.tenant_id AND s.transaction_id=t.id AND s.status='pending')".($lock?' FOR UPDATE':''),['t'=>$tenant,'uuid'=>$uuid]);
  }
- public function transactionById(int $tenant,int $id,bool $lock=false):?array{return $this->database->fetch("SELECT id,transaction_type,status FROM financial_transactions WHERE tenant_id=:t AND id=:id".($lock?' FOR UPDATE':''),['t'=>$tenant,'id'=>$id]);}
+ public function transactionById(int $tenant,int $id,bool $lock=false):?array{return $this->database->fetch("SELECT id,transaction_type,category_id,status FROM financial_transactions WHERE tenant_id=:t AND id=:id".($lock?' FOR UPDATE':''),['t'=>$tenant,'id'=>$id]);}
  public function categoryById(int $tenant,int $id):?array{return $this->database->fetch("SELECT id,category_type FROM categories WHERE tenant_id=:t AND id=:id AND active=TRUE",['t'=>$tenant,'id'=>$id]);}
  public function categories(int $tenant,string $type):array
  {
@@ -23,7 +23,7 @@ final class FinanceAiRepository extends Repository
  public function category(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,category_type FROM categories WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
  public function createSuggestion(int $tenant,int $transaction,array $data):array
  {
-  return $this->database->fetch("INSERT INTO ai_category_suggestions(tenant_id,transaction_id,suggested_category_id,confidence,explanation,model,prompt_version,status) VALUES(:t,:transaction,:category,:confidence,:explanation,:model,:version,:status) RETURNING uuid",['t'=>$tenant,'transaction'=>$transaction,'category'=>$data['category_id'],'confidence'=>$data['confidence'],'explanation'=>$data['explanation'],'model'=>$data['model'],'version'=>'cat-v1','status'=>$data['status']])??[];
+  return $this->database->fetch("INSERT INTO ai_category_suggestions(tenant_id,transaction_id,original_category_id,suggested_category_id,confidence,explanation,model,prompt_version,status) VALUES(:t,:transaction,:original,:category,:confidence,:explanation,:model,:version,:status) RETURNING uuid",['t'=>$tenant,'transaction'=>$transaction,'original'=>$data['original_category_id'],'category'=>$data['category_id'],'confidence'=>$data['confidence'],'explanation'=>$data['explanation'],'model'=>$data['model'],'version'=>'cat-v1','status'=>$data['status']])??[];
  }
  public function pendingSuggestions(int $tenant):array
  {
@@ -31,7 +31,7 @@ final class FinanceAiRepository extends Repository
  }
  public function suggestion(int $tenant,string $uuid,bool $lock=false):?array
  {
-  return $this->database->fetch("SELECT id,transaction_id,suggested_category_id,status FROM ai_category_suggestions WHERE tenant_id=:t AND uuid=:uuid".($lock?' FOR UPDATE':''),['t'=>$tenant,'uuid'=>$uuid]);
+  return $this->database->fetch("SELECT id,transaction_id,original_category_id,suggested_category_id,status FROM ai_category_suggestions WHERE tenant_id=:t AND uuid=:uuid".($lock?' FOR UPDATE':''),['t'=>$tenant,'uuid'=>$uuid]);
  }
  public function applySuggestion(int $tenant,int $transaction,int $category):void
  {

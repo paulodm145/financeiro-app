@@ -356,8 +356,8 @@ class InstallController
     {
         $payload = [
             'APP_NAME' => $values['APP_NAME'],
-            'APP_ENV' => 'production',
-            'APP_DEBUG' => 'false',
+            'APP_ENV' => (string) Env::get('APP_ENV', 'production'),
+            'APP_DEBUG' => (string) Env::get('APP_DEBUG', 'false'),
             'APP_URL' => rtrim($values['APP_URL'], '/'),
             'DB_CONNECTION' => $values['DB_CONNECTION'],
             'DB_HOST' => $values['DB_HOST'],

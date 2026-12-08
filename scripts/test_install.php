@@ -208,7 +208,7 @@ function testConnection(): Database
         'host' => $setting('TEST_DB_HOST', 'DB_HOST', '127.0.0.1'),
         'port' => $setting('TEST_DB_PORT', 'DB_PORT', $driver === 'pgsql' ? '5432' : '3306'),
         'database' => $name,
-        'username' => $setting('TEST_DB_USERNAME', 'DB_USERNAME', 'root'),
+        'username' => $setting('TEST_DB_USERNAME', 'DB_USERNAME', 'financeiro'),
         'password' => $setting('TEST_DB_PASSWORD', 'DB_PASSWORD', ''),
         'charset' => (string) Env::get('DB_CHARSET', 'utf8mb4'),
     ]);

@@ -18,7 +18,7 @@ final class FinanceAiRepository extends Repository
  public function categoryById(int $tenant,int $id):?array{return $this->database->fetch("SELECT id,category_type FROM categories WHERE tenant_id=:t AND id=:id AND active=TRUE",['t'=>$tenant,'id'=>$id]);}
  public function categories(int $tenant,string $type):array
  {
-  return $this->database->fetchAll("SELECT id,uuid,name,category_type FROM categories WHERE tenant_id=:t AND active=TRUE AND category_type IN (:type,'both') ORDER BY name",['t'=>$tenant,'type'=>$type]);
+  return $this->database->fetchAll("SELECT id,uuid,name,category_type FROM categories WHERE tenant_id=:t AND active=TRUE AND category_type IN (:type,'both') ORDER BY name LIMIT 100",['t'=>$tenant,'type'=>$type]);
  }
  public function category(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,category_type FROM categories WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
  public function createSuggestion(int $tenant,int $transaction,array $data):array
@@ -28,7 +28,7 @@ final class FinanceAiRepository extends Repository
  }
  public function pendingSuggestions(int $tenant):array
  {
-  return $this->database->fetchAll("SELECT s.uuid,s.confidence,s.explanation,s.created_at,t.uuid transaction_uuid,t.description,t.transaction_type,t.amount,t.occurred_on,c.name category_name FROM ai_category_suggestions s JOIN financial_transactions t ON t.tenant_id=s.tenant_id AND t.id=s.transaction_id LEFT JOIN categories c ON c.tenant_id=s.tenant_id AND c.id=s.suggested_category_id WHERE s.tenant_id=:t AND s.status='pending' ORDER BY s.created_at DESC LIMIT 30",['t'=>$tenant]);
+  return $this->database->fetchAll("SELECT s.uuid,s.confidence,s.explanation,s.created_at,t.uuid transaction_uuid,t.description,t.transaction_type,t.amount,t.occurred_on,c.name category_name FROM ai_category_suggestions s JOIN financial_transactions t ON t.tenant_id=s.tenant_id AND t.id=s.transaction_id LEFT JOIN categories c ON c.tenant_id=s.tenant_id AND c.id=s.suggested_category_id WHERE s.tenant_id=:t AND s.status='pending' AND t.status='posted' ORDER BY s.created_at DESC LIMIT 30",['t'=>$tenant]);
  }
  public function suggestion(int $tenant,string $uuid,bool $lock=false):?array
  {

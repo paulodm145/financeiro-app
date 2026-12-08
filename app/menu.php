@@ -21,6 +21,7 @@ use App\Http\Menu\Menu;
 return function (Menu $menu): void {
     $menu->item('Painel', '/admin', 'gauge');
     $menu->item('Minhas contas', '/admin/tenants', 'building-2');
+    $menu->item('Cadastros financeiros', '/admin/cadastros', 'wallet-cards')->when(static fn (): bool => in_array(Auth::tenant()['role'] ?? '', ['owner', 'admin'], true));
     $menu->item('Usuários', '/admin/users', 'users')
         ->when(static fn (): bool => in_array(Auth::tenant()['role'] ?? '', ['owner', 'admin'], true));
     $menu->item('Configurações', '/admin/settings', 'gear')

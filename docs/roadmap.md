@@ -16,8 +16,9 @@
 - [ ] Executar os testes no PostgreSQL e revisar FKs compostas antes dos cadastros financeiros.
 
 ## Fase 2 — Cadastros financeiros
-- Contas, instituições, categorias e cartões.
-- Seeds/cadastros iniciais das instituições e cartões indicados.
+- [x] Catálogo de instituições, contas, categorias e cartões.
+- [x] Isolamento tenant-scoped e desativação sem exclusão física.
+- [ ] Executar migration e testes em PostgreSQL local.
 
 ## Fase 3 — Núcleo de lançamentos
 - Receitas, despesas, transferências e movimentos patrimoniais.

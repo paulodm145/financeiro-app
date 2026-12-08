@@ -49,7 +49,9 @@
 - [ ] Movimentações de compra/venda, dividendos, taxas e rentabilidade realizada.
 
 ## Fase 7 — IA assistiva
-- OpenAI API para sugestões e análises, com confirmação humana.
+- [x] Configuração OpenAI por tenant com chave criptografada, teste de conexão e limite diário.
+- [x] Sugestões de categoria com saída estruturada, validação e confirmação humana.
+- [ ] Análises textuais, recorrências e outras sugestões assistivas.
 
 ## Fase 8 — Evolução
 - Auditoria ampliada, exportações e avaliação de RLS.

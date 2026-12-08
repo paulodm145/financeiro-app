@@ -57,11 +57,11 @@ final class BankStatementParser
  }
  private function tag(string $block,string $tag):string
  {
-  if(preg_match('/<'.preg_quote($tag,'/').'>\s*([^<\r\n]*)/i',$block,$match))return trim($match[1]);return '';
+  if(preg_match('/<'.preg_quote($tag,'/').'>\s*([^<\r\n]*)/i',$block,$match))return html_entity_decode(trim($match[1]),ENT_QUOTES|ENT_XML1,'UTF-8');return '';
  }
  private function normalizeHeader(string $header):string
  {
-  $header=mb_strtolower(trim($header));$ascii=iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$header);$header=$ascii!==false?$ascii:$header;return preg_replace('/[^a-z0-9]+/','_',$header)??$header;
+  $header=preg_replace('/^\\xEF\\xBB\\xBF/','',$header);$header=mb_strtolower(trim($header));$ascii=iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$header);$header=$ascii!==false?$ascii:$header;return preg_replace('/[^a-z0-9]+/','_',$header)??$header;
  }
  private function headerField(string $header):?string
  {

@@ -67,7 +67,7 @@ final class BankStatementParser
    'date'=>['date','data','dtposted','data_lancamento','data_de_lancamento','lancamento','data_movimento','data_transacao','data_da_transacao','dt_lancamento','data_contabil'],
    'description'=>['description','descricao','historico','history','memo','name','estabelecimento','detalhe','descricao_historico','favorecido','descricao_da_transacao'],
    'amount'=>['amount','valor','value','valor_lancamento','valor_da_transacao','montante','valor_r','valor_rs','valor_operacao','valor_da_operacao'],
-   'external_id'=>['external_id','id','fitid','transaction_id','identificador','codigo','referencia','reference','id_transacao','id_lancamento','documento','numero_documento','codigo_transacao'],\n   'kind'=>['type','tipo','transaction_type','tipo_transacao','natureza']
+   'external_id'=>['external_id','fitid','transaction_id','id_transacao','id_lancamento','codigo_transacao'],\n   'kind'=>['type','tipo','transaction_type','tipo_transacao','natureza']
   ];
   foreach($aliases as $field=>$names)if(in_array($header,$names,true))return $field;return null;
  }

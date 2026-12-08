@@ -30,6 +30,12 @@ abstract class Repository
         };
     }
 
+    /** Conexão efetiva usada pelo repositório (útil para transações que coordenam mais de um repository). */
+    public function database(): Database
+    {
+        return $this->database;
+    }
+
     /** Consulta nova sobre a tabela do Model, nesta conexao. */
     protected function query(): QueryBuilder
     {

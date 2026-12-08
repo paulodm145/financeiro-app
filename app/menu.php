@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\Auth;
 use App\Core\Middleware\RequireDevelopment;
 use App\Http\Menu\Menu;
 
@@ -19,8 +20,11 @@ use App\Http\Menu\Menu;
  */
 return function (Menu $menu): void {
     $menu->item('Painel', '/admin', 'gauge');
-    $menu->item('Usuários', '/admin/users', 'users');
-    $menu->item('Configurações', '/admin/settings', 'gear');
+    $menu->item('Minhas contas', '/admin/tenants', 'building-2');
+    $menu->item('Usuários', '/admin/users', 'users')
+        ->when(static fn (): bool => in_array(Auth::tenant()['role'] ?? '', ['owner', 'admin'], true));
+    $menu->item('Configurações', '/admin/settings', 'gear')
+        ->when(static fn (): bool => in_array(Auth::tenant()['role'] ?? '', ['owner', 'admin'], true));
 
     $menu->section('Desenvolvimento', function (Menu $menu): void {
         $menu->item('Design system', '/admin/design-system', 'palette');

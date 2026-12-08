@@ -4,10 +4,12 @@
                 <p class="text-secondary mb-0">Visão geral da aplicação.</p>
             </div>
 
+            <?php if (in_array($tenant['role'] ?? '', ['owner', 'admin'], true)): ?>
             <div class="d-flex flex-wrap gap-2 mb-4">
                 <a class="btn btn-primary" href="/admin/users/create"><?= \App\Core\Icon::svg('plus', ['class' => 'me-1']) ?> Novo usuário</a>
                 <a class="btn btn-outline-secondary" href="/admin/settings"><?= \App\Core\Icon::svg('gear', ['class' => 'me-1']) ?> Configurações</a>
             </div>
+            <?php endif; ?>
 
             <div class="row g-3 mb-4">
                 <div class="col-6 col-md-3">

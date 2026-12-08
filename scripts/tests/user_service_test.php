@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\ListQuery;
 use App\Repositories\UserRepository;
+use App\Repositories\TenantRepository;
 use App\Services\User\UserService;
 
 echo "\nUserService\n";
@@ -24,12 +25,29 @@ function usersTable(): \App\Database\Database
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
 
+    fixtureExec($db,
+        'CREATE TABLE tenants (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            uuid CHAR(36) NOT NULL UNIQUE,
+            name VARCHAR(160) NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    fixtureExec($db,
+        'CREATE TABLE tenant_users (
+            tenant_id INT UNSIGNED NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
+            role VARCHAR(20) NOT NULL,
+            PRIMARY KEY (tenant_id, user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    fixtureExec($db, "INSERT INTO tenants (name, uuid) VALUES ('Conta de teste', '11111111-1111-4111-8111-111111111111')");
+
     return $db;
 }
 
 function userService(\App\Database\Database $db): UserService
 {
-    return new UserService(new UserRepository($db));
+    return new UserService(new UserRepository($db), 1, new TenantRepository($db), 'owner');
 }
 
 function seedUser(UserService $service, string $name, string $email): array
@@ -125,4 +143,58 @@ it('list busca por nome ou e-mail e ordena', function (): void {
     assertSame(1, $byName->total);
     assertFalse(array_key_exists('password', $byName->items[0]));
     assertFalse(array_key_exists('id', $byName->items[0]));
+});
+
+it('lista e consulta usuários somente dentro do tenant informado', function (): void {
+    $db = usersTable();
+    $ownerService = userService($db);
+    $ana = seedUser($ownerService, 'Ana', 'ana@exemplo.com');
+
+    fixtureExec($db, "INSERT INTO tenants (name, uuid) VALUES ('Outra conta', '22222222-2222-4222-8222-222222222222')");
+    $otherTenantId = (int) $db->fetch("SELECT id FROM tenants WHERE name = 'Outra conta'")['id'];
+    $otherService = new UserService(new UserRepository($db), $otherTenantId, new TenantRepository($db), 'owner');
+
+    assertSame(null, $otherService->find($ana['uuid']));
+    assertSame(0, $otherService->list(ListQuery::fromRequest(UserRepository::SORTABLE))->total);
+
+    (new TenantRepository($db))->addMember($otherTenantId, (int) $db->fetch("SELECT id FROM users WHERE email = 'ana@exemplo.com'")['id'], 'member');
+    assertSame('Ana', $otherService->find($ana['uuid'])['name']);
+});
+
+it('impede editar identidade compartilhada entre tenants', function (): void {
+    $db = usersTable();
+    $service = userService($db);
+    $ana = seedUser($service, 'Ana', 'ana@exemplo.com');
+
+    fixtureExec($db, "INSERT INTO tenants (name, uuid) VALUES ('Outra conta', '33333333-3333-4333-8333-333333333333')");
+    $otherTenantId = (int) $db->fetch("SELECT id FROM tenants WHERE name = 'Outra conta'")['id'];
+    $userId = (int) $db->fetch("SELECT id FROM users WHERE email = 'ana@exemplo.com'")['id'];
+    (new TenantRepository($db))->addMember($otherTenantId, $userId, 'member');
+
+    assertSame('shared_identity', $service->update($ana['uuid'], [
+        'name' => 'Ana alterada',
+        'email' => 'ana@exemplo.com',
+        'password' => null,
+    ])->code());
+});
+
+it('membro comum não pode administrar usuários', function (): void {
+    $db = usersTable();
+    $memberService = new UserService(new UserRepository($db), 1, new TenantRepository($db), 'member');
+
+    assertSame('forbidden', $memberService->create([
+        'name' => 'Bia',
+        'email' => 'bia@exemplo.com',
+        'password' => 'segredo123',
+    ])->code());
+});
+
+it('impede remover o proprietário da conta', function (): void {
+    $db = usersTable();
+    $service = userService($db);
+    $owner = seedUser($service, 'Ana', 'ana@exemplo.com');
+    $member = seedUser($service, 'Bia', 'bia@exemplo.com');
+
+    assertSame('owner_protected', $service->delete($owner['uuid'], $member)->code());
+    assertSame('Ana', $service->find($owner['uuid'])['name']);
 });

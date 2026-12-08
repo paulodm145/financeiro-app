@@ -14,21 +14,18 @@ class Auth
     public static function check(): bool
     {
         self::start();
-
         return isset($_SESSION['user']);
     }
 
     public static function user(): ?array
     {
         self::start();
-
         return $_SESSION['user'] ?? null;
     }
 
     public static function login(array $user): void
     {
         self::start();
-
         $_SESSION['user'] = [
             'id' => $user['id'],
             'uuid' => $user['uuid'] ?? null,
@@ -36,23 +33,45 @@ class Auth
             'email' => $user['email'],
             'is_admin' => (bool) ($user['is_admin'] ?? true),
         ];
+        unset($_SESSION['tenant']);
+    }
+
+    public static function tenant(): ?array
+    {
+        self::start();
+        return $_SESSION['tenant'] ?? null;
+    }
+
+    public static function tenantId(): ?int
+    {
+        $tenant = self::tenant();
+        return isset($tenant['id']) ? (int) $tenant['id'] : null;
+    }
+
+    public static function setTenant(array $tenant): void
+    {
+        self::start();
+        $_SESSION['tenant'] = [
+            'id' => (int) $tenant['id'],
+            'uuid' => (string) $tenant['uuid'],
+            'name' => (string) $tenant['name'],
+            'role' => (string) $tenant['role'],
+        ];
+    }
+
+    public static function clearTenant(): void
+    {
+        self::start();
+        unset($_SESSION['tenant']);
     }
 
     public static function logout(): void
     {
         self::start();
-
-        unset($_SESSION['user']);
+        unset($_SESSION['user'], $_SESSION['tenant']);
         session_regenerate_id(true);
     }
 
-    /**
-     * Guarda de controller para as rotas /admin/*. Complementado pela
-     * middleware App\Core\Middleware\RequireAuth nas rotas registradas
-     * com $router->get(..., [RequireAuth::class]) — use uma ou outra
-     * dependendo se a rota já passa pelo pipeline de middleware do
-     * Router ou não.
-     */
     public static function requireAuth(): void
     {
         if (!self::check()) {

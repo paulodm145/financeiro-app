@@ -13,7 +13,6 @@ class AdminDashboardController
     public function index(): void
     {
         $pendingMigrationNames = [];
-
         try {
             $pendingMigrationNames = (new Migrator(Database::shared(), dirname(__DIR__, 2) . '/database/migrations'))->pending();
         } catch (\Throwable $exception) {
@@ -23,7 +22,8 @@ class AdminDashboardController
         View::render('admin/dashboard', [
             'title' => 'Painel | Admin',
             'user' => Auth::user(),
-            'userCount' => (new UserRepository())->count(),
+            'tenant' => Auth::tenant(),
+            'userCount' => (new UserRepository())->count(Auth::tenantId()),
             'pendingMigrationNames' => $pendingMigrationNames,
             'pendingCount' => count($pendingMigrationNames),
         ]);

@@ -8,7 +8,7 @@ final class ReconciliationRepository extends Repository
  public function __construct(?Database $db=null){parent::__construct($db);}
  public function pending(int $tenant):array
  {
-  return $this->database->fetchAll("SELECT t.uuid,t.transaction_type,t.description,t.amount,t.occurred_on,t.external_id,c.name category_name,a.name account_name,a.uuid account_uuid,b.original_filename FROM financial_transactions t JOIN bank_accounts a ON a.tenant_id=t.tenant_id AND a.id=t.account_id LEFT JOIN categories c ON c.tenant_id=t.tenant_id AND c.id=t.category_id LEFT JOIN bank_import_batches b ON b.tenant_id=t.tenant_id AND b.id=t.import_batch_id WHERE t.tenant_id=:t AND t.source='import' AND t.status='posted' AND t.reconciliation_status='pending' ORDER BY t.occurred_on DESC,t.id DESC LIMIT 300",['t'=>$tenant]);
+  return $this->database->fetchAll("SELECT t.uuid,t.transaction_type,t.description,t.amount,t.occurred_on,t.external_id,c.name category_name,a.name account_name,a.uuid account_uuid,a.currency account_currency,b.original_filename FROM financial_transactions t JOIN bank_accounts a ON a.tenant_id=t.tenant_id AND a.id=t.account_id LEFT JOIN categories c ON c.tenant_id=t.tenant_id AND c.id=t.category_id LEFT JOIN bank_import_batches b ON b.tenant_id=t.tenant_id AND b.id=t.import_batch_id WHERE t.tenant_id=:t AND t.source='import' AND t.status='posted' AND t.reconciliation_status='pending' ORDER BY t.occurred_on DESC,t.id DESC LIMIT 300",['t'=>$tenant]);
  }
  public function reviewed(int $tenant):array
  {

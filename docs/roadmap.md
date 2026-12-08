@@ -43,7 +43,10 @@
 - [ ] Fluxo de caixa por data efetiva, orçamentos, metas e exportações.
 
 ## Fase 6 — Investimentos e patrimônio
-- Posições e atualizações manuais, histórico e rentabilidade.
+- [x] Cadastro de ativos, posições e custodiante por tenant.
+- [x] Atualização manual de quantidade, custo médio e preço atual.
+- [x] Histórico imutável de avaliações e resultado não realizado por moeda.
+- [ ] Movimentações de compra/venda, dividendos, taxas e rentabilidade realizada.
 
 ## Fase 7 — IA assistiva
 - OpenAI API para sugestões e análises, com confirmação humana.

@@ -81,6 +81,18 @@ final class TenantRepository extends Repository
         return $this->database->fetch($sql, $params);
     }
 
+    public function findForUserByIdAndTenantUuid(int $userId, string $tenantUuid): ?array
+    {
+        return $this->database->fetch(
+            'SELECT t.id, t.uuid, t.name, tu.role
+             FROM tenants t
+             INNER JOIN tenant_users tu ON tu.tenant_id = t.id
+             WHERE tu.user_id = :user_id AND t.uuid = :tenant_uuid
+             LIMIT 1',
+            ['user_id' => $userId, 'tenant_uuid' => $tenantUuid]
+        );
+    }
+
     public function allForUser(int $userId): array
     {
         return $this->database->fetchAll(

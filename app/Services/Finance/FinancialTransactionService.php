@@ -19,7 +19,7 @@ final class FinancialTransactionService
   $occurred=trim((string)($input['occurred_on']??''));$due=trim((string)($input['due_on']??''));$paid=trim((string)($input['paid_on']??''));
   foreach(['data do lançamento'=>$occurred,'data de vencimento'=>$due,'data de pagamento'=>$paid] as $label=>$date){if($date!==''&&!$this->validDate($date))return ServiceResult::fail('invalid_date','Informe uma '.$label.' válida.');}
   if($status==='pending'&&$paid!=='')return ServiceResult::fail('invalid_status','Lançamentos pendentes não podem ter data de pagamento.');
-  if($occurred===''||($status==='posted'&&$paid!==''&&$paid<$occurred))return ServiceResult::fail('invalid_date','Informe a data do lançamento e confira a data de pagamento.');
+  if($occurred==='')return ServiceResult::fail('invalid_date','Informe a data do lançamento e confira a data de pagamento.');
   $categoryUuid=trim((string)($input['category_uuid']??''));$accountUuid=trim((string)($input['account_uuid']??''));$destinationUuid=trim((string)($input['destination_account_uuid']??''));$cardUuid=trim((string)($input['credit_card_uuid']??''));
   $category=null;$account=null;$destination=null;$card=null;
   if($type!=='transfer'){

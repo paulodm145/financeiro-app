@@ -19,10 +19,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libfreetype6-dev \
         default-mysql-client \
         libpq-dev \
+        libcurl4-openssl-dev \
         postgresql-client \
     && rm -rf /var/lib/apt/lists/* \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" pdo pdo_mysql pdo_pgsql mysqli mbstring dom zip opcache gd pcntl \
+    && docker-php-ext-install -j"$(nproc)" pdo pdo_mysql pdo_pgsql mysqli mbstring dom zip opcache gd pcntl curl \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && a2enmod rewrite headers \

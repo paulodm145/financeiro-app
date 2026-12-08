@@ -31,7 +31,7 @@ final class FinanceAiRepository extends Repository
  }
  public function suggestion(int $tenant,string $uuid,bool $lock=false):?array
  {
-  return $this->database->fetch("SELECT id,transaction_id,original_category_id,suggested_category_id,status FROM ai_category_suggestions WHERE tenant_id=:t AND uuid=:uuid".($lock?' FOR UPDATE':''),['t'=>$tenant,'uuid'=>$uuid]);
+  return $this->database->fetch("SELECT id,transaction_id,original_category_id,transaction_context_hash,suggested_category_id,status FROM ai_category_suggestions WHERE tenant_id=:t AND uuid=:uuid".($lock?' FOR UPDATE':''),['t'=>$tenant,'uuid'=>$uuid]);
  }
  public function applySuggestion(int $tenant,int $transaction,int $category):void
  {

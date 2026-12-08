@@ -15,14 +15,29 @@ use App\Services\User\UserService;
 
 class UserController
 {
-    public const STATUS_BY_CODE = ['email_taken' => 409, 'cannot_delete_self' => 422, 'tenant_required' => 403];
+    public const STATUS_BY_CODE = [
+        'email_taken' => 409,
+        'cannot_delete_self' => 422,
+        'tenant_required' => 403,
+        'forbidden' => 403,
+        'owner_protected' => 422,
+        'shared_identity' => 409,
+    ];
+
     protected UserService $users;
 
     public function __construct()
     {
         $apiUser = Authenticate::user() ?? [];
-        $tenant = isset($apiUser['id']) ? (new TenantRepository())->findForUser((int) $apiUser['id']) : null;
-        $this->users = new UserService(null, $tenant === null ? null : (int) $tenant['id']);
+        $tenant = isset($apiUser['uuid'])
+            ? (new TenantRepository())->findForUserByUuid((string) $apiUser['uuid'])
+            : null;
+        $this->users = new UserService(
+            null,
+            $tenant === null ? null : (int) $tenant['id'],
+            null,
+            $tenant['role'] ?? null
+        );
     }
 
     public function index(): void
@@ -62,7 +77,6 @@ class UserController
             }
             $input += ['name' => $current['name'], 'email' => $current['email']];
         }
-
         $result = $this->users->update($userUuid, $this->updateRequest($userUuid)->validated($input));
         ApiResponse::fromResult($result, self::STATUS_BY_CODE);
     }

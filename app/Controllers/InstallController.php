@@ -13,6 +13,7 @@ use App\Database\Connector;
 use App\Database\Database;
 use App\Database\Drivers;
 use App\Repositories\UserRepository;
+use App\Repositories\TenantRepository;
 use App\Validation\Validator;
 use PDOException;
 
@@ -195,7 +196,7 @@ class InstallController
             return;
         }
 
-        $this->renderAdmin(['name' => '', 'email' => ''], null);
+        $this->renderAdmin(['name' => '', 'email' => '', 'tenant_name' => 'Minha conta'], null);
     }
 
     // Quando o banco ja tem usuarios (ex.: restaurado de um backup ou
@@ -208,7 +209,7 @@ class InstallController
         }
 
         if ((new UserRepository())->count() === 0) {
-            $this->renderAdmin(['name' => '', 'email' => ''], 'Nenhum usuario cadastrado. Crie o administrador.');
+            $this->renderAdmin(['name' => '', 'email' => '', 'tenant_name' => 'Minha conta'], 'Nenhum usuario cadastrado. Crie o administrador.');
 
             return;
         }
@@ -227,6 +228,7 @@ class InstallController
         $values = [
             'name' => trim((string) ($_POST['name'] ?? '')),
             'email' => trim((string) ($_POST['email'] ?? '')),
+            'tenant_name' => trim((string) ($_POST['tenant_name'] ?? 'Minha conta')),
         ];
         $password = (string) ($_POST['password'] ?? '');
         $confirmation = (string) ($_POST['password_confirmation'] ?? '');
@@ -234,7 +236,7 @@ class InstallController
         // O instalador mostra um erro por vez (primeiro que falhar), no layout proprio do assistente.
         $validator = Validator::make(
             $values + ['password' => $password, 'password_confirmation' => $confirmation],
-            ['name' => 'required|max:120', 'email' => 'required|email|max:180', 'password' => 'required|min:8|confirmed'],
+            ['name' => 'required|max:120', 'email' => 'required|email|max:180', 'tenant_name' => 'required|max:160', 'password' => 'required|min:8|confirmed'],
             [],
             ['name' => 'nome', 'email' => 'e-mail', 'password' => 'senha']
         );
@@ -254,11 +256,25 @@ class InstallController
             return;
         }
 
-        $users->create([
-            'name' => $values['name'],
-            'email' => $values['email'],
-            'password' => $password,
-        ]);
+        $database = Database::shared();
+        $database->transaction(function () use ($users, $values, $password, $database): void {
+            $users->create([
+                'name' => $values['name'],
+                'email' => $values['email'],
+                'password' => $password,
+            ]);
+            $created = $users->findByEmail($values['email']);
+            if ($created === null) {
+                throw new \\RuntimeException('Usuário não encontrado após a criação.');
+            }
+            $tenants = new TenantRepository($database);
+            $existingTenant = $tenants->findFirst();
+            if ($existingTenant === null) {
+                $tenants->createForOwner($values['tenant_name'], (int) $created['id']);
+            } else {
+                $tenants->addMember((int) $existingTenant['id'], (int) $created['id'], 'admin');
+            }
+        });
 
         $_SESSION['install']['admin_email'] = $values['email'];
         $_SESSION['install']['admin_created'] = true;

@@ -32,6 +32,13 @@ ob_start();
         <label for="name">Nome</label>
         <input type="text" id="name" name="name" value="<?= $field('name') ?>" required autofocus>
     </div>
+    <?php if ($existingUsers === 0): ?>
+        <div class="field">
+            <label for="tenant_name">Nome da conta</label>
+            <input type="text" id="tenant_name" name="tenant_name" value="<?= $field('tenant_name') ?>" maxlength="160" required>
+            <p class="field__hint">Ex.: Pessoal, Minha empresa ou Nome do negócio.</p>
+        </div>
+    <?php endif; ?>
     <div class="field">
         <label for="email">E-mail</label>
         <input type="email" id="email" name="email" value="<?= $field('email') ?>" required autocomplete="off">

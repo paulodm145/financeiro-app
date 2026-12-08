@@ -25,6 +25,7 @@ CREATE TABLE ai_category_suggestions (
  uuid UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
  tenant_id BIGINT NOT NULL,
  transaction_id BIGINT NOT NULL,
+ original_category_id BIGINT NULL,
  suggested_category_id BIGINT NULL,
  confidence NUMERIC(5,4) NOT NULL DEFAULT 0 CHECK(confidence BETWEEN 0 AND 1),
  explanation TEXT NOT NULL,
@@ -37,6 +38,7 @@ CREATE TABLE ai_category_suggestions (
  CONSTRAINT ai_category_suggestions_tenant_id_unique UNIQUE(tenant_id,id),
  CONSTRAINT ai_category_suggestions_tenant_fk FOREIGN KEY(tenant_id) REFERENCES tenants(id) ON DELETE CASCADE,
  CONSTRAINT ai_category_suggestions_transaction_fk FOREIGN KEY(tenant_id,transaction_id) REFERENCES financial_transactions(tenant_id,id) ON DELETE RESTRICT,
+ CONSTRAINT ai_category_suggestions_original_category_fk FOREIGN KEY(tenant_id,original_category_id) REFERENCES categories(tenant_id,id) ON DELETE RESTRICT,
  CONSTRAINT ai_category_suggestions_category_fk FOREIGN KEY(tenant_id,suggested_category_id) REFERENCES categories(tenant_id,id) ON DELETE RESTRICT,
  CONSTRAINT ai_category_suggestions_reviewer_fk FOREIGN KEY(reviewed_by) REFERENCES users(id) ON DELETE SET NULL,
  CONSTRAINT ai_category_suggestions_category_status_check CHECK((status='no_suggestion' AND suggested_category_id IS NULL) OR (status<>'no_suggestion' AND suggested_category_id IS NOT NULL))

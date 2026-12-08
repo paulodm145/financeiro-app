@@ -238,7 +238,7 @@ class InstallController
             $values + ['password' => $password, 'password_confirmation' => $confirmation],
             ['name' => 'required|max:120', 'email' => 'required|email|max:180', 'tenant_name' => 'required|max:160', 'password' => 'required|min:8|confirmed'],
             [],
-            ['name' => 'nome', 'email' => 'e-mail', 'password' => 'senha']
+            ['name' => 'nome', 'email' => 'e-mail', 'tenant_name' => 'nome da conta', 'password' => 'senha']
         );
 
         if ($validator->fails()) {
@@ -265,7 +265,7 @@ class InstallController
             ]);
             $created = $users->findByEmail($values['email']);
             if ($created === null) {
-                throw new \\RuntimeException('Usuário não encontrado após a criação.');
+                throw new \RuntimeException('Usuário não encontrado após a criação.');
             }
             $tenants = new TenantRepository($database);
             $existingTenant = $tenants->findFirst();

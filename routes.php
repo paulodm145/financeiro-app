@@ -17,6 +17,7 @@ use App\Controllers\HomeController;
 use App\Core\Middleware\Api\Authenticate as ApiAuthenticate;
 use App\Core\Middleware\RequireAuth;
 use App\Core\Middleware\RequireTenant;
+use App\Core\Middleware\RequireTenantAdmin;
 use App\Core\Middleware\RequireAuthJson;
 use App\Core\Middleware\RequireDevelopment;
 use App\Core\Middleware\VerifyCsrfToken;
@@ -34,16 +35,16 @@ return function (Router $router): void {
     $router->post('/admin/esqueci-senha', [AdminPasswordResetController::class, 'forgotSubmit'], [VerifyCsrfToken::class]);
     $router->get('/admin/redefinir-senha/{token}', [AdminPasswordResetController::class, 'resetForm']);
     $router->post('/admin/redefinir-senha/{token}', [AdminPasswordResetController::class, 'resetSubmit'], [VerifyCsrfToken::class]);
-    $router->get('/admin', [AdminDashboardController::class, 'index'], [RequireAuth::class, RequireTenant::class]);
-    $router->get('/admin/users', [AdminUserController::class, 'index'], [RequireAuth::class, RequireTenant::class]);
-    $router->get('/admin/users/create', [AdminUserController::class, 'create'], [RequireAuth::class, RequireTenant::class]);
-    $router->post('/admin/users', [AdminUserController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
-    $router->get('/admin/users/{userUuid}/edit', [AdminUserController::class, 'edit'], [RequireAuth::class, RequireTenant::class]);
+    $router->get('/admin', [AdminDashboardController::class, 'index'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
+    $router->get('/admin/users', [AdminUserController::class, 'index'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
+    $router->get('/admin/users/create', [AdminUserController::class, 'create'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
+    $router->post('/admin/users', [AdminUserController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
+    $router->get('/admin/users/{userUuid}/edit', [AdminUserController::class, 'edit'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
     $router->post('/admin/users/{userUuid}/edit', [AdminUserController::class, 'update'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->post('/admin/users/{userUuid}/delete', [AdminUserController::class, 'delete'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
-    $router->get('/admin/settings', [AdminSettingController::class, 'edit'], [RequireAuth::class, RequireTenant::class]);
+    $router->get('/admin/settings', [AdminSettingController::class, 'edit'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
     $router->post('/admin/settings', [AdminSettingController::class, 'update'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
-    $router->get('/admin/atualizar', [AdminUpdateController::class, 'show'], [RequireAuth::class, RequireTenant::class]);
+    $router->get('/admin/atualizar', [AdminUpdateController::class, 'show'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
     // Chamada so via fetch() pelo polling de public/assets/js/migrate-progress.js:
     // RequireAuthJson devolve 401 JSON ("sessao expirou, faca login") em vez do
     // redirect HTML do RequireAuth, e vem antes do CSRF porque sessao expirada
@@ -53,7 +54,7 @@ return function (Router $router): void {
     // Design system: vitrine viva dos componentes, so fora de producao (APP_ENV != production).
     $router->get('/admin/design-system', [AdminDesignSystemController::class, 'show'], [RequireAuth::class, RequireTenant::class, RequireDevelopment::class]);
     $router->post('/admin/design-system/example', [AdminDesignSystemController::class, 'submitExample'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class, RequireDevelopment::class]);
-    $router->post('/admin/design-system/classic', [AdminDesignSystemController::class, 'submitClassic'], [VerifyCsrfToken::class, RequireAuth::class, RequireDevelopment::class]);
+    $router->post('/admin/design-system/classic', [AdminDesignSystemController::class, 'submitClassic'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class, RequireDevelopment::class]);
 
     // ---------------------------------------------------------------------
     // API REST (docs/api.md). Tudo sob /api: sem sessao, sem CSRF de sessao,

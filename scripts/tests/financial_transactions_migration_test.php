@@ -19,6 +19,7 @@ it('garante isolamento por tenant, estrutura de tipos e cálculo de saldos', fun
  $card=(int)$db->fetch("SELECT id FROM credit_cards WHERE tenant_id=:t",['t'=>$a])['id'];
  $other=(int)$db->fetch("SELECT id FROM bank_accounts WHERE tenant_id=:t",['t'=>$b])['id'];
  runMigrationFixture($db,'015_create_financial_transactions.pgsql.sql');
+ runMigrationFixture($db,'016_create_credit_card_invoices.pgsql.sql');
  $db->execute("INSERT INTO financial_transactions(tenant_id,transaction_type,description,amount,occurred_on,category_id,account_id) VALUES(:t,'income','Recebimento',20,'2026-01-02',:c,:a)",['t'=>$a,'c'=>(int)$cat[0]['id'],'a'=>$one]);
  $db->execute("INSERT INTO financial_transactions(tenant_id,transaction_type,description,amount,occurred_on,category_id,account_id) VALUES(:t,'expense','Mercado',10,'2026-01-03',:c,:a)",['t'=>$a,'c'=>(int)$cat[1]['id'],'a'=>$one]);
  $db->execute("INSERT INTO financial_transactions(tenant_id,transaction_type,description,amount,occurred_on,account_id,destination_account_id) VALUES(:t,'transfer','Entre contas',15,'2026-01-04',:a,:d)",['t'=>$a,'a'=>$one,'d'=>$two]);
@@ -30,6 +31,11 @@ it('garante isolamento por tenant, estrutura de tipos e cálculo de saldos', fun
  $db->execute("INSERT INTO financial_transactions(tenant_id,transaction_type,description,amount,occurred_on,category_id,credit_card_id) VALUES(:t,'expense','Compra no cartão',25,'2026-01-05',:c,:card)",['t'=>$a,'c'=>(int)$cat[1]['id'],'card'=>$card]);
  $balances=$repo->summary($a);
  assertSame('95.0000',(string)$balances[0]['current_balance'],'compra no cartão não deve reduzir saldo bancário');
+ $db->execute("INSERT INTO credit_card_invoices(tenant_id,credit_card_id,period_start,period_end,closing_on,due_on) VALUES(:t,:c,'2026-01-01','2026-01-31','2026-01-31','2026-02-05')",['t'=>$a,'c'=>$card]);
+ $invoice=(int)$db->fetch("SELECT id FROM credit_card_invoices WHERE tenant_id=:t",['t'=>$a])['id'];
+ $db->execute("INSERT INTO credit_card_invoice_payments(tenant_id,invoice_id,account_id,amount,paid_on) VALUES(:t,:i,:a,5,'2026-02-05')",['t'=>$a,'i'=>$invoice,'a'=>$one]);
+ $balances=$repo->summary($a);
+ assertSame('90.0000',(string)$balances[0]['current_balance'],'pagamento de fatura deve reduzir caixa sem duplicar despesa');
  $pending=$db->fetch("INSERT INTO financial_transactions(tenant_id,transaction_type,status,description,amount,occurred_on,category_id,account_id) VALUES(:t,'income','pending','Pendente',50,'2026-01-06',:c,:a) RETURNING uuid",['t'=>$a,'c'=>(int)$cat[0]['id'],'a'=>$two]);
  $repo->confirm($a,(string)$pending['uuid']);
  $balances=$repo->summary($a);

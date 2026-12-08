@@ -36,13 +36,19 @@
 - [x] Revisão manual, classificação e conversão em transferências próprias.
 - [ ] Pareamento com lançamentos manuais existentes e sugestões de duplicidade.
 
-## Fase 5 — Investimentos e patrimônio
+## Fase 5 — Relatórios
+- [x] Resultado mensal por moeda, receitas, despesas e saldo líquido.
+- [x] Evolução dos últimos 12 meses e análise por categoria.
+- [x] Saldos atuais por conta e lançamentos do período.
+- [ ] Fluxo de caixa por data efetiva, orçamentos, metas e exportações.
+
+## Fase 6 — Investimentos e patrimônio
 - Posições e atualizações manuais, histórico e rentabilidade.
 
-## Fase 6 — IA assistiva
+## Fase 7 — IA assistiva
 - OpenAI API para sugestões e análises, com confirmação humana.
 
-## Fase 7 — Evolução
-- Relatórios avançados, exportações, auditoria e avaliação de RLS.
+## Fase 8 — Evolução
+- Auditoria ampliada, exportações e avaliação de RLS.
 
 Cada fase requer plano, critérios de aceite e testes antes de iniciar a seguinte.

@@ -11,13 +11,13 @@ Importação manual de CSV e OFX. Não realizar scraping, login automatizado em 
 - Hash do arquivo identifica arquivo repetido, não transações repetidas em arquivos diferentes.
 
 ## Duplicidades
-Motor determinístico com sinais ordenados: ID externo confiável, referência de origem, hash normalizado da linha e comparação contextual para sugerir possíveis duplicidades. Não marcar como duplicado apenas por data + valor + descrição: duas compras legítimas podem ser iguais.
+Nesta versão, a duplicidade é confirmada somente pelo hash exato do arquivo na mesma conta ou por ID externo confiável já importado. Não marcar como duplicado apenas por data + valor + descrição: duas compras legítimas podem ser iguais. Comparações contextuais e sugestões de possíveis duplicidades ficam para a etapa de conciliação.
 
 ## Conciliação
 Manter estados pendente, conciliado, ignorado e possível duplicidade. Permitir associação manual com lançamento existente. Toda confirmação ou descarte é auditável.
 
 ## Segurança
-Validar arquivo e conteúdo, limitar tamanho, normalizar encoding e datas com cuidado. Arquivos devem ficar fora da raiz pública e sempre vinculados ao tenant.
+Validar arquivo e conteúdo, limitar tamanho, normalizar encoding e datas com cuidado. O arquivo original é processado em memória a partir do temporário de upload e não é persistido. Metadados e linhas extraídas ficam vinculados ao tenant.
 
 ## Primeira implementação
 
@@ -25,8 +25,8 @@ Validar arquivo e conteúdo, limitar tamanho, normalizar encoding e datas com cu
 - O usuário escolhe a conta bancária de destino e visualiza uma prévia antes de confirmar.
 - O parser reconhece colunas comuns de data, descrição, valor e ID externo; datas brasileiras e ISO; valores com vírgula decimal e separador de milhar.
 - Compras/débitos são importados como despesas; créditos como receitas, usando a categoria **A classificar (importação)**.
-- Transferências OFX identificadas por TRNTYPE XFER não são classificadas automaticamente: exigem cadastro manual entre contas próprias.
+- Transferências OFX identificadas por TRNTYPE XFER e CSVs com coluna Tipo/Natureza explicitamente indicando transferência não são classificadas automaticamente: exigem cadastro manual entre contas próprias. Descrições textuais não são usadas como heurística.
 - O arquivo original não é mantido. O sistema guarda SHA-256, metadados do lote e valores brutos de cada linha para auditoria.
-- O mesmo arquivo na mesma conta é bloqueado pelo hash. Quando existe FITID/ID externo, há também unicidade por tenant + conta + ID.
+- O mesmo arquivo na mesma conta é bloqueado pelo hash. Quando existe FITID ou uma coluna explícita de ID externo/ID de transação, há também unicidade por tenant + conta + ID.
 - Sem ID externo confiável, arquivos diferentes não são deduplicados por data, valor e descrição. Linhas potencialmente iguais devem ser conferidas pelo usuário.
 - A importação cria lançamentos confirmados e registra o lote de origem; linhas duplicadas ou inválidas ficam fora da confirmação.

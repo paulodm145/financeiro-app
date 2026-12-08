@@ -144,3 +144,47 @@ it('list busca por nome ou e-mail e ordena', function (): void {
     assertFalse(array_key_exists('password', $byName->items[0]));
     assertFalse(array_key_exists('id', $byName->items[0]));
 });
+
+it('lista e consulta usuários somente dentro do tenant informado', function (): void {
+    $db = usersTable();
+    $ownerService = userService($db);
+    $ana = seedUser($ownerService, 'Ana', 'ana@exemplo.com');
+
+    fixtureExec($db, "INSERT INTO tenants (name, uuid) VALUES ('Outra conta', '22222222-2222-4222-8222-222222222222')");
+    $otherTenantId = (int) $db->fetch("SELECT id FROM tenants WHERE name = 'Outra conta'")['id'];
+    $otherService = new UserService(new UserRepository($db), $otherTenantId, new TenantRepository($db), 'owner');
+
+    assertSame(null, $otherService->find($ana['uuid']));
+    assertSame(0, $otherService->list(ListQuery::fromRequest(UserRepository::SORTABLE))->total);
+
+    (new TenantRepository($db))->addMember($otherTenantId, (int) $db->fetch("SELECT id FROM users WHERE email = 'ana@exemplo.com'")['id'], 'member');
+    assertSame('Ana', $otherService->find($ana['uuid'])['name']);
+});
+
+it('impede editar identidade compartilhada entre tenants', function (): void {
+    $db = usersTable();
+    $service = userService($db);
+    $ana = seedUser($service, 'Ana', 'ana@exemplo.com');
+
+    fixtureExec($db, "INSERT INTO tenants (name, uuid) VALUES ('Outra conta', '33333333-3333-4333-8333-333333333333')");
+    $otherTenantId = (int) $db->fetch("SELECT id FROM tenants WHERE name = 'Outra conta'")['id'];
+    $userId = (int) $db->fetch("SELECT id FROM users WHERE email = 'ana@exemplo.com'")['id'];
+    (new TenantRepository($db))->addMember($otherTenantId, $userId, 'member');
+
+    assertSame('shared_identity', $service->update($ana['uuid'], [
+        'name' => 'Ana alterada',
+        'email' => 'ana@exemplo.com',
+        'password' => null,
+    ])->code());
+});
+
+it('membro comum não pode administrar usuários', function (): void {
+    $db = usersTable();
+    $memberService = new UserService(new UserRepository($db), 1, new TenantRepository($db), 'member');
+
+    assertSame('forbidden', $memberService->create([
+        'name' => 'Bia',
+        'email' => 'bia@exemplo.com',
+        'password' => 'segredo123',
+    ])->code());
+});

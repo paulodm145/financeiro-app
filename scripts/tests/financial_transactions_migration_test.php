@@ -15,6 +15,8 @@ it('garante isolamento por tenant, estrutura de tipos e cálculo de saldos', fun
  $db->execute("INSERT INTO bank_accounts(tenant_id,name,opening_balance) VALUES(:t,'Conta A',100),(:t,'Conta B',0)",['t'=>$a]);
  $accounts=$db->fetchAll("SELECT id FROM bank_accounts WHERE tenant_id=:t ORDER BY id",['t'=>$a]);$one=(int)$accounts[0]['id'];$two=(int)$accounts[1]['id'];
  $db->execute("INSERT INTO bank_accounts(tenant_id,name) VALUES(:t,'Conta de outro tenant')",['t'=>$b]);
+ $db->execute("INSERT INTO credit_cards(tenant_id,name) VALUES(:t,'Cartão')",['t'=>$a]);
+ $card=(int)$db->fetch("SELECT id FROM credit_cards WHERE tenant_id=:t",['t'=>$a])['id'];
  $other=(int)$db->fetch("SELECT id FROM bank_accounts WHERE tenant_id=:t",['t'=>$b])['id'];
  runMigrationFixture($db,'015_create_financial_transactions.pgsql.sql');
  $db->execute("INSERT INTO financial_transactions(tenant_id,transaction_type,description,amount,occurred_on,category_id,account_id) VALUES(:t,'income','Recebimento',20,'2026-01-02',:c,:a)",['t'=>$a,'c'=>(int)$cat[0]['id'],'a'=>$one]);
@@ -25,6 +27,9 @@ it('garante isolamento por tenant, estrutura de tipos e cálculo de saldos', fun
  $repo=new App\Repositories\FinancialTransactionRepository($db);$balances=$repo->summary($a);
  assertSame('95.0000',(string)$balances[0]['current_balance'],'saldo da origem deve refletir receita, despesa e transferência');
  assertSame('15.0000',(string)$balances[1]['current_balance'],'saldo de destino deve receber transferência sem criar receita');
+ $db->execute("INSERT INTO financial_transactions(tenant_id,transaction_type,description,amount,occurred_on,category_id,credit_card_id) VALUES(:t,'expense','Compra no cartão',25,'2026-01-05',:c,:card)",['t'=>$a,'c'=>(int)$cat[1]['id'],'card'=>$card]);
+ $balances=$repo->summary($a);
+ assertSame('95.0000',(string)$balances[0]['current_balance'],'compra no cartão não deve reduzir saldo bancário');
  $pending=$db->fetch("INSERT INTO financial_transactions(tenant_id,transaction_type,status,description,amount,occurred_on,category_id,account_id) VALUES(:t,'income','pending','Pendente',50,'2026-01-06',:c,:a) RETURNING uuid",['t'=>$a,'c'=>(int)$cat[0]['id'],'a'=>$two]);
  $repo->confirm($a,(string)$pending['uuid']);
  $balances=$repo->summary($a);

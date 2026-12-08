@@ -21,7 +21,7 @@ final class BankImportRepository extends Repository
  {
   $externalIds=array_values(array_unique(array_filter($externalIds,static fn($id):bool=>is_string($id)&&$id!=='')));if(!$externalIds)return [];
   $placeholders=[];$params=['t'=>$tenant,'a'=>$account];foreach($externalIds as $index=>$external){$key='external_'.$index;$placeholders[]=':'.$key;$params[$key]=$external;}
-  $rows=$this->database->fetchAll("SELECT external_id FROM financial_transactions WHERE tenant_id=:t AND account_id=:a AND source='import' AND external_id IN (".implode(',',$placeholders).")",$params);
+  $rows=$this->database->fetchAll("SELECT external_id FROM financial_transactions WHERE tenant_id=:t AND import_account_id=:a AND source='import' AND external_id IN (".implode(',',$placeholders).")",$params);
   $found=[];foreach($rows as $row)$found[(string)$row['external_id']]=true;return $found;
  }
  public function batches(int $tenant):array{return $this->database->fetchAll("SELECT b.uuid,b.original_filename,b.file_format,b.status,b.row_count,b.ready_count,b.duplicate_count,b.invalid_count,b.imported_count,b.created_at,b.imported_at,a.name account_name FROM bank_import_batches b JOIN bank_accounts a ON a.tenant_id=b.tenant_id AND a.id=b.account_id WHERE b.tenant_id=:t ORDER BY b.id DESC LIMIT 20",['t'=>$tenant]);}
@@ -35,7 +35,7 @@ final class BankImportRepository extends Repository
  }
  public function importTransaction(int $tenant,array $row,int $account,int $category,int $batch,?int $user):?int
  {
-  $result=$this->database->fetch("INSERT INTO financial_transactions(tenant_id,transaction_type,status,description,amount,occurred_on,paid_on,category_id,account_id,notes,created_by,source,external_id,import_batch_id) VALUES(:t,:type,'posted',:description,:amount,:occurred,:paid,:category,:account,'Importado de extrato',:user,'import',:external,:batch) ON CONFLICT(tenant_id,account_id,external_id) WHERE source='import' AND external_id IS NOT NULL DO NOTHING RETURNING id",['t'=>$tenant,'type'=>$row['transaction_type'],'description'=>$row['description'],'amount'=>$row['amount'],'occurred'=>$row['occurred_on'],'paid'=>$row['occurred_on'],'category'=>$category,'account'=>$account,'user'=>$user,'external'=>$row['external_id'],'batch'=>$batch]);
+  $result=$this->database->fetch("INSERT INTO financial_transactions(tenant_id,transaction_type,status,description,amount,occurred_on,paid_on,category_id,account_id,notes,created_by,source,external_id,import_batch_id,reconciliation_status,import_account_id) VALUES(:t,:type,'posted',:description,:amount,:occurred,:paid,:category,:account,'Importado de extrato',:user,'import',:external,:batch,'pending',:import_account) ON CONFLICT(tenant_id,import_account_id,external_id) WHERE source='import' AND external_id IS NOT NULL DO NOTHING RETURNING id",['t'=>$tenant,'type'=>$row['transaction_type'],'description'=>$row['description'],'amount'=>$row['amount'],'occurred'=>$row['occurred_on'],'paid'=>$row['occurred_on'],'category'=>$category,'account'=>$account,'user'=>$user,'external'=>$row['external_id'],'batch'=>$batch,'import_account'=>$account]);
   return $result?(int)$result['id']:null;
  }
  public function markRowImported(int $tenant,int $row,int $transaction):void{$this->database->execute("UPDATE bank_import_rows SET status='imported',result_transaction_id=:transaction WHERE tenant_id=:t AND id=:id",['t'=>$tenant,'id'=>$row,'transaction'=>$transaction]);}

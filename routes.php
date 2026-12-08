@@ -12,6 +12,7 @@ use App\Controllers\AdminFinanceCatalogController;
 use App\Controllers\AdminFinancialTransactionController;
 use App\Controllers\AdminCreditCardInvoiceController;
 use App\Controllers\AdminBankImportController;
+use App\Controllers\AdminReconciliationController;
 use App\Controllers\AdminPasswordResetController;
 use App\Controllers\AdminSettingController;
 use App\Controllers\AdminTenantController;
@@ -54,6 +55,8 @@ return function (Router $router): void {
     $router->post('/admin/importacoes/preview', [AdminBankImportController::class, 'preview'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->get('/admin/importacoes/{uuid}', [AdminBankImportController::class, 'show'], [RequireAuth::class, RequireTenant::class]);
     $router->post('/admin/importacoes/{uuid}/confirm', [AdminBankImportController::class, 'confirm'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
+    $router->get('/admin/conciliacao', [AdminReconciliationController::class, 'index'], [RequireAuth::class, RequireTenant::class]);
+    $router->post('/admin/conciliacao/{uuid}/review', [AdminReconciliationController::class, 'review'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->get('/admin/tenants', [AdminTenantController::class, 'index'], [RequireAuth::class]);
     $router->post('/admin/tenants', [AdminTenantController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class]);
     $router->post('/admin/tenants/{tenantUuid}/switch', [AdminTenantController::class, 'changeActive'], [VerifyCsrfToken::class, RequireAuth::class]);

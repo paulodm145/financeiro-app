@@ -13,8 +13,8 @@ Importação manual de CSV e OFX. Não realizar scraping, login automatizado em 
 ## Duplicidades
 Nesta versão, a duplicidade é confirmada somente pelo hash exato do arquivo na mesma conta ou por ID externo confiável já importado. Não marcar como duplicado apenas por data + valor + descrição: duas compras legítimas podem ser iguais. Comparações contextuais e sugestões de possíveis duplicidades ficam para a etapa de conciliação.
 
-## Conciliação futura
-A associação manual com lançamentos existentes, sugestões de possíveis duplicidades e os estados conciliado/ignorado serão implementados em uma etapa posterior.
+## Revisão e conciliação
+Os lançamentos importados ficam pendentes de classificação. O usuário pode atribuir categoria, converter uma entrada/saída em transferência entre contas próprias ou ignorar a revisão. Ignorar a revisão não remove o movimento do saldo. O pareamento com lançamentos manuais e sugestões de possíveis duplicidades continuam em etapa futura. Consulte [conciliacao.md](conciliacao.md).
 
 ## Segurança
 Validar arquivo e conteúdo, limitar tamanho, normalizar encoding e datas com cuidado. O arquivo original é processado em memória a partir do temporário de upload e não é persistido. Metadados e linhas extraídas ficam vinculados ao tenant.

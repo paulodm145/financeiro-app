@@ -63,17 +63,33 @@ final class TenantRepository extends Repository
         return $this->database->fetch($sql, $params);
     }
 
-    public function findForUserByUuid(string $userUuid): ?array
+    public function findForUserByUuid(string $userUuid, ?string $tenantUuid = null): ?array
     {
-        return $this->database->fetch(
-            "SELECT t.id, t.uuid, t.name, tu.role
+        $sql = 'SELECT t.id, t.uuid, t.name, tu.role
+                FROM tenants t
+                INNER JOIN tenant_users tu ON tu.tenant_id = t.id
+                INNER JOIN users u ON u.id = tu.user_id
+                WHERE u.uuid = :user_uuid';
+        $params = ['user_uuid' => $userUuid];
+
+        if ($tenantUuid !== null) {
+            $sql .= ' AND t.uuid = :tenant_uuid LIMIT 1';
+            $params['tenant_uuid'] = $tenantUuid;
+        } else {
+            $sql .= " ORDER BY CASE tu.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END, t.id ASC LIMIT 1";
+        }
+        return $this->database->fetch($sql, $params);
+    }
+
+    public function allForUser(int $userId): array
+    {
+        return $this->database->fetchAll(
+            'SELECT t.id, t.uuid, t.name, tu.role
              FROM tenants t
              INNER JOIN tenant_users tu ON tu.tenant_id = t.id
-             INNER JOIN users u ON u.id = tu.user_id
-             WHERE u.uuid = :user_uuid
-             ORDER BY CASE tu.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END, t.id ASC
-             LIMIT 1",
-            ['user_uuid' => $userUuid]
+             WHERE tu.user_id = :user_id
+             ORDER BY t.name ASC, t.id ASC',
+            ['user_id' => $userId]
         );
     }
 

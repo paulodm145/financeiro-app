@@ -19,6 +19,11 @@ final class CreditCardInvoiceRepository extends Repository
   $r=$this->database->fetch("SELECT status FROM credit_card_invoices WHERE tenant_id=:t AND credit_card_id=:card AND period_start=:start AND period_end=:end",['t'=>$tenant,'card'=>$card,'start'=>$cycle['period_start'],'end'=>$cycle['period_end']]);
   return $r['status']??null;
  }
+ public function invoiceStatusForUpdate(int $tenant,int $card,array $cycle):?string
+ {
+  $r=$this->database->fetch("SELECT status FROM credit_card_invoices WHERE tenant_id=:t AND credit_card_id=:card AND period_start=:start AND period_end=:end FOR UPDATE",['t'=>$tenant,'card'=>$card,'start'=>$cycle['period_start'],'end'=>$cycle['period_end']]);
+  return $r['status']??null;
+ }
  public function listInvoices(int $tenant):array
  {
   return $this->database->fetchAll("SELECT i.uuid,i.period_start,i.period_end,i.closing_on,i.due_on,i.status,c.name card_name,c.last_four,

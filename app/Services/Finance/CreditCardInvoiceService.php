@@ -17,7 +17,7 @@ final class CreditCardInvoiceService
  public function close(string $uuid):ServiceResult
  {
   if($this->tenant<1)return ServiceResult::fail('tenant_required','Selecione uma conta.');
-  try{return $this->db->transaction(function()use($uuid):ServiceResult{$invoice=$this->repo->invoiceForUpdate($this->tenant,$uuid);if(!$invoice)return ServiceResult::fail('not_found','Fatura não encontrada.');if($invoice['status']!=='open')return ServiceResult::fail('invalid_status','Somente faturas abertas podem ser fechadas.');if($this->compareDecimal((string)$invoice['total_amount'],'0')<=0)return ServiceResult::fail('empty_invoice','Não é possível fechar uma fatura sem compras.');$this->repo->close($this->tenant,$uuid);return ServiceResult::ok();});}catch(\Throwable $e){return ServiceResult::fail('database_error','Não foi possível fechar a fatura.');}
+  try{return $this->db->transaction(function()use($uuid):ServiceResult{$invoice=$this->repo->invoiceForUpdate($this->tenant,$uuid);if(!$invoice)return ServiceResult::fail('not_found','Fatura não encontrada.');if($invoice['status']!=='open')return ServiceResult::fail('invalid_status','Somente faturas abertas podem ser fechadas.');if((string)$invoice['closing_on']>date('Y-m-d'))return ServiceResult::fail('not_closed_yet','O período da fatura ainda não chegou ao fechamento.');if($this->compareDecimal((string)$invoice['total_amount'],'0')<=0)return ServiceResult::fail('empty_invoice','Não é possível fechar uma fatura sem compras.');$this->repo->close($this->tenant,$uuid);return ServiceResult::ok();});}catch(\Throwable $e){return ServiceResult::fail('database_error','Não foi possível fechar a fatura.');}
  }
  public function pay(string $uuid,array $input):ServiceResult
  {

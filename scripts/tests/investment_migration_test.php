@@ -12,7 +12,7 @@ it('cria posições e histórico de avaliações isolados por tenant',function()
  assertSame('250.3125',(string)$db->fetch("SELECT cost_basis FROM investment_positions WHERE id=:id",['id'=>$positionId])['cost_basis']);
  assertSame('300.6250',(string)$db->fetch("SELECT market_value FROM investment_positions WHERE id=:id",['id'=>$positionId])['market_value']);
  assertSame(1,(int)$db->fetch("SELECT COUNT(*) total FROM investment_valuations WHERE tenant_id=:t AND position_id=:id",['t'=>$a,'id'=>$positionId])['total']);
- $investmentRepo=new App\\Repositories\\InvestmentRepository($db);$investmentRepo->updatePosition($a,$positionId,['units'=>'2.5','average_cost'=>'100.125','current_price'=>'130','as_of_date'=>'2026-12-07','notes'=>'Atualização manual'],null);
+ $investmentRepo=new App\Repositories\InvestmentRepository($db);$investmentRepo->updatePosition($a,$positionId,['units'=>'2.5','average_cost'=>'100.125','current_price'=>'130','as_of_date'=>'2026-12-07','notes'=>'Atualização manual'],null);
  assertSame('325.0000',(string)$db->fetch("SELECT market_value FROM investment_positions WHERE id=:id",['id'=>$positionId])['market_value']);
  assertSame(2,(int)$db->fetch("SELECT COUNT(*) total FROM investment_valuations WHERE tenant_id=:t AND position_id=:id",['t'=>$a,'id'=>$positionId])['total'],'cada atualização cria novo snapshot');
  assertThrows(function()use($db,$b,$assetId):void{$db->execute("INSERT INTO investment_positions(tenant_id,asset_id,custodian,units,average_cost,current_price,cost_basis,market_value,as_of_date) VALUES(:t,:asset,'Corretora B',1,1,1,1,1,'2026-12-07')",['t'=>$b,'asset'=>$assetId]);},'posição não pode referenciar ativo de outro tenant');

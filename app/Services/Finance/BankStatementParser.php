@@ -49,7 +49,7 @@ final class BankStatementParser
   if($value===''||substr_count($value,'.')>1&&substr_count($value,',')===0)return null;
   if(str_contains($value,',')&&str_contains($value,'.')){if(strrpos($value,',')>strrpos($value,'.')){$value=str_replace('.','',$value);$value=str_replace(',','.',$value);}else{$value=str_replace(',','',$value);}}
   elseif(str_contains($value,','))$value=str_replace(',','.',$value);
-  if(!preg_match('/^\d+(?:\.\d{1,4})?$/',$value))return null;
+  if(!preg_match('/^\d{1,15}(?:\.\d{1,4})?$/',$value))return null;
   $value=ltrim($value,'0');if($value===''||$value[0]==='.')$value='0'.$value;
   return ['amount'=>$value,'negative'=>$negative];
  }

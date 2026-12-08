@@ -39,7 +39,7 @@ return function (Router $router): void {
     $router->post('/admin/redefinir-senha/{token}', [AdminPasswordResetController::class, 'resetSubmit'], [VerifyCsrfToken::class]);
     $router->get('/admin', [AdminDashboardController::class, 'index'], [RequireAuth::class, RequireTenant::class]);
     $router->get('/admin/cadastros', [AdminFinanceCatalogController::class, 'index'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
-    $router->post('/admin/cadastros', [AdminFinanceCatalogController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
+    $router->post('/admin/cadastros', [AdminFinanceCatalogController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);\n    $router->get('/admin/lancamentos', [AdminFinancialTransactionController::class, 'index'], [RequireAuth::class, RequireTenant::class]);\n    $router->post('/admin/lancamentos', [AdminFinancialTransactionController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);\n    $router->post('/admin/lancamentos/{uuid}/cancel', [AdminFinancialTransactionController::class, 'cancel'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->get('/admin/tenants', [AdminTenantController::class, 'index'], [RequireAuth::class]);
     $router->post('/admin/tenants', [AdminTenantController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class]);
     $router->post('/admin/tenants/{tenantUuid}/switch', [AdminTenantController::class, 'changeActive'], [VerifyCsrfToken::class, RequireAuth::class]);

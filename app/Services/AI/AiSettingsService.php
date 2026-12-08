@@ -32,7 +32,7 @@ final class AiSettingsService
  {
   if($this->tenant<1)return ServiceResult::fail('tenant_required','Selecione uma conta.');
   $settings=$this->repo->find($this->tenant);if(!$settings)return ServiceResult::fail('key_required','Configure a chave de API primeiro.');
-  try{$key=$this->cipher->decrypt((string)$settings['encrypted_api_key']);$this->client->testConnection($key);$this->repo->markTested($this->tenant);return ServiceResult::ok();}
+  try{$key=$this->cipher->decrypt((string)$settings['encrypted_api_key']);$this->client->testConnection($key,(string)$settings['model']);$this->repo->markTested($this->tenant);return ServiceResult::ok();}
   catch(\Throwable $e){return ServiceResult::fail('connection_failed',$e->getMessage());}
  }
 }

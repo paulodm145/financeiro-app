@@ -9,12 +9,12 @@ final class AiSettingsService
  public function data():array
  {
   $settings=$this->tenant>0?$this->repo->find($this->tenant):null;$usage=$this->tenant>0?$this->repo->todayUsage($this->tenant):['requests'=>0,'input_tokens'=>0,'output_tokens'=>0];
-  return ['configured'=>$settings!==null,'enabled'=>(bool)($settings['enabled']??false),'model'=>(string)($settings['model']??'gpt-6.2-astra'),'key_last_four'=>(string)($settings['key_last_four']??''),'daily_request_limit'=>(int)($settings['daily_request_limit']??20),'last_tested_at'=>$settings['last_tested_at']??null,'usage'=>$usage];
+  return ['configured'=>$settings!==null,'enabled'=>(bool)($settings['enabled']??false),'model'=>(string)($settings['model']??'gpt-6.2-sol'),'key_last_four'=>(string)($settings['key_last_four']??''),'daily_request_limit'=>(int)($settings['daily_request_limit']??20),'last_tested_at'=>$settings['last_tested_at']??null,'usage'=>$usage];
  }
  public function save(array $input):ServiceResult
  {
   if($this->tenant<1)return ServiceResult::fail('tenant_required','Selecione uma conta.');
-  $current=$this->repo->find($this->tenant);$submitted=trim((string)($input['api_key']??''));$model=trim((string)($input['model']??'gpt-6.2-astra'));
+  $current=$this->repo->find($this->tenant);$submitted=trim((string)($input['api_key']??''));$model=trim((string)($input['model']??'gpt-6.2-sol'));
   $enabled=filter_var($input['enabled']??false,FILTER_VALIDATE_BOOLEAN);$limit=filter_var($input['daily_request_limit']??20,FILTER_VALIDATE_INT);
   if($model===''||mb_strlen($model)>80||preg_match('/^[A-Za-z0-9._-]+$/',$model)!==1)return ServiceResult::fail('invalid_model','Informe um identificador de modelo válido.');
   if($limit===false||$limit<1||$limit>100)return ServiceResult::fail('invalid_limit','O limite diário deve estar entre 1 e 100 solicitações.');

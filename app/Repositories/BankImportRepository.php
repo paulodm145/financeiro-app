@@ -17,7 +17,13 @@ final class BankImportRepository extends Repository
  {
   $this->database->execute("INSERT INTO bank_import_rows(tenant_id,batch_id,row_number,external_id,transaction_type,occurred_on,amount,description,raw_data,status,error_message) VALUES(:t,:batch,:number,:external,:type,:date,:amount,:description,CAST(:raw AS JSONB),:status,:error)",['t'=>$tenant,'batch'=>$batch,'number'=>$row['row_number'],'external'=>$row['external_id'],'type'=>$row['transaction_type'],'occurred'=>$row['occurred_on'],'paid'=>$row['occurred_on'],'amount'=>$row['amount'],'description'=>$row['description'],'raw'=>json_encode($row['raw_data'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),'status'=>$row['status'],'error'=>$row['error_message']]);
  }
- public function existingExternalId(int $tenant,int $account,string $external):bool{return $this->database->fetch("SELECT id FROM financial_transactions WHERE tenant_id=:t AND account_id=:a AND source='import' AND external_id=:external LIMIT 1",['t'=>$tenant,'a'=>$account,'external'=>$external])!==null;}
+ public function existingExternalIds(int $tenant,int $account,array $externalIds):array
+ {
+  $externalIds=array_values(array_unique(array_filter($externalIds,static fn($id):bool=>is_string($id)&&$id!=='')));if(!$externalIds)return [];
+  $placeholders=[];$params=['t'=>$tenant,'a'=>$account];foreach($externalIds as $index=>$external){$key='external_'.$index;$placeholders[]=':'.$key;$params[$key]=$external;}
+  $rows=$this->database->fetchAll("SELECT external_id FROM financial_transactions WHERE tenant_id=:t AND account_id=:a AND source='import' AND external_id IN (".implode(',',$placeholders).")",$params);
+  $found=[];foreach($rows as $row)$found[(string)$row['external_id']]=true;return $found;
+ }
  public function batches(int $tenant):array{return $this->database->fetchAll("SELECT b.uuid,b.original_filename,b.file_format,b.status,b.row_count,b.ready_count,b.duplicate_count,b.invalid_count,b.imported_count,b.created_at,b.imported_at,a.name account_name FROM bank_import_batches b JOIN bank_accounts a ON a.tenant_id=b.tenant_id AND a.id=b.account_id WHERE b.tenant_id=:t ORDER BY b.id DESC LIMIT 20",['t'=>$tenant]);}
  public function batch(int $tenant,string $uuid,bool $lock=false):?array{return $this->database->fetch("SELECT id,uuid,account_id,status,row_count,ready_count,duplicate_count,invalid_count,imported_count,original_filename,file_format,created_at,imported_at FROM bank_import_batches WHERE tenant_id=:t AND uuid=:uuid".($lock?' FOR UPDATE':''),['t'=>$tenant,'uuid'=>$uuid]);}
  public function rows(int $tenant,int $batch):array{return $this->database->fetchAll("SELECT row_number,external_id,transaction_type,occurred_on,amount,description,status,error_message FROM bank_import_rows WHERE tenant_id=:t AND batch_id=:batch ORDER BY row_number",['t'=>$tenant,'batch'=>$batch]);}

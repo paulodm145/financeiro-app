@@ -339,13 +339,13 @@ class InstallController
     private function currentValues(): array
     {
         $defaults = [
-            'APP_NAME' => 'Financeiro',
+            'APP_NAME' => (string) Env::get('APP_NAME', 'Financeiro'),
             'APP_URL' => $this->guessUrl(),
-            'DB_CONNECTION' => 'pgsql',
-            'DB_HOST' => 'localhost',
-            'DB_PORT' => '5432',
-            'DB_DATABASE' => '',
-            'DB_USERNAME' => '',
+            'DB_CONNECTION' => (string) Env::get('DB_CONNECTION', 'pgsql'),
+            'DB_HOST' => (string) Env::get('DB_HOST', 'localhost'),
+            'DB_PORT' => (string) Env::get('DB_PORT', '5432'),
+            'DB_DATABASE' => (string) Env::get('DB_DATABASE', ''),
+            'DB_USERNAME' => (string) Env::get('DB_USERNAME', ''),
             'DB_PASSWORD' => '',
         ];
 

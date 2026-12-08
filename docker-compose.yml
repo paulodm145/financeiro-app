@@ -8,7 +8,7 @@ services:
         # container terem o dono certo no bind mount.
         PUID: "1000"
         PGID: "1000"
-    container_name: prb_admin_php_app
+    container_name: financeiro_app_app
     restart: unless-stopped
     ports:
       - "8002:80"
@@ -19,10 +19,10 @@ services:
       # caem direto em .env.docker no host, por ser um bind mount.
       - ./.env.docker:/var/www/html/.env
     depends_on:
-      db:
+      pgsql:
         condition: service_healthy
     networks:
-      - prb_admin_php
+      - financeiro_app
 
   # Worker da fila (mesma imagem e codigo do app). Depois de mudar codigo de
   # job: docker compose exec app php scripts/queue-restart.php
@@ -33,7 +33,7 @@ services:
       args:
         PUID: "1000"
         PGID: "1000"
-    container_name: prb_admin_php_worker
+    container_name: financeiro_app_worker
     restart: unless-stopped
     user: www-data
     command: php scripts/queue-work.php --queue=default,emails,files --sleep=3 --max-time=3600
@@ -41,10 +41,10 @@ services:
       - ./:/var/www/html
       - ./.env.docker:/var/www/html/.env
     depends_on:
-      db:
+      pgsql:
         condition: service_healthy
     networks:
-      - prb_admin_php
+      - financeiro_app
 
   # Agendador do dev: roda scripts/schedule-run.php a cada minuto. Em producao, use o cron.
   scheduler:
@@ -54,7 +54,7 @@ services:
       args:
         PUID: "1000"
         PGID: "1000"
-    container_name: prb_admin_php_scheduler
+    container_name: financeiro_app_scheduler
     restart: unless-stopped
     user: www-data
     command: php scripts/schedule-work.php
@@ -62,14 +62,15 @@ services:
       - ./:/var/www/html
       - ./.env.docker:/var/www/html/.env
     depends_on:
-      db:
+      pgsql:
         condition: service_healthy
     networks:
-      - prb_admin_php
+      - financeiro_app
 
   db:
+    profiles: ["mysql"]
     image: mysql:8.0
-    container_name: prb_admin_php_db
+    container_name: financeiro_app_db
     restart: unless-stopped
     command: --default-authentication-plugin=mysql_native_password
     # Precisam bater com DB_DATABASE/DB_USERNAME/DB_PASSWORD/DB_ROOT_PASSWORD
@@ -82,52 +83,51 @@ services:
     ports:
       - "3308:3306"
     volumes:
-      - prb_admin_php_mysql_data:/var/lib/mysql
+      - financeiro_app_mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
       timeout: 5s
       retries: 10
     networks:
-      - prb_admin_php
+      - financeiro_app
 
-  # Opcional: docker compose --profile pgsql up -d
+  # PostgreSQL é o banco padrão do projeto.
   # Redis opcional para cache, fila e locks: docker compose --profile redis up -d
   # e, no .env, CACHE_DRIVER/QUEUE_DRIVER/LOCK_DRIVER=redis com REDIS_HOST=redis.
   redis:
     image: redis:7-alpine
     profiles: ["redis"]
-    container_name: prb_admin_php_redis
+    container_name: financeiro_app_redis
     restart: unless-stopped
     command: redis-server --appendonly yes
     ports:
       - "6381:6379"
     volumes:
-      - prb_admin_php_redis_data:/data
+      - financeiro_app_redis_data:/data
     networks:
-      - prb_admin_php
+      - financeiro_app
 
   pgsql:
     image: postgres:16
-    profiles: ["pgsql"]
-    container_name: prb_admin_php_pgsql
+    container_name: financeiro_app_pgsql
     restart: unless-stopped
     environment:
       POSTGRES_DB: app
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
+      POSTGRES_USER: financeiro
+      POSTGRES_PASSWORD: financeiro_local
     ports:
       - "5434:5432"
     volumes:
-      - prb_admin_php_pgsql_data:/var/lib/postgresql/data
+      - financeiro_app_pgsql_data:/var/lib/postgresql/data
       - ./docker/pgsql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user"]
+      test: ["CMD-SHELL", "pg_isready -U financeiro"]
       interval: 5s
       timeout: 5s
       retries: 10
     networks:
-      - prb_admin_php
+      - financeiro_app
 
   # S3 compativel para desenvolvimento e testes: docker compose --profile s3 up -d
   # Console em localhost:9011 (user/password12345). Testes: TEST_S3_ENDPOINT=http://minio:9000.
@@ -142,20 +142,20 @@ services:
       - "9010:9000"
       - "9011:9001"
     volumes:
-      - prb_admin_php_minio_data:/data
+      - financeiro_app_minio_data:/data
     networks:
-      - prb_admin_php
+      - financeiro_app
 
 volumes:
-  prb_admin_php_redis_data:
-    name: prb_admin_php_redis_data
-  prb_admin_php_mysql_data:
-    name: prb_admin_php_mysql_data
-  prb_admin_php_pgsql_data:
-    name: prb_admin_php_pgsql_data
-  prb_admin_php_minio_data:
-    name: prb_admin_php_minio_data
+  financeiro_app_redis_data:
+    name: financeiro_app_redis_data
+  financeiro_app_mysql_data:
+    name: financeiro_app_mysql_data
+  financeiro_app_pgsql_data:
+    name: financeiro_app_pgsql_data
+  financeiro_app_minio_data:
+    name: financeiro_app_minio_data
 
 networks:
-  prb_admin_php:
+  financeiro_app:
     driver: bridge

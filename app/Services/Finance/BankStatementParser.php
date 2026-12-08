@@ -33,7 +33,7 @@ final class BankStatementParser
  }
  private function normalizedRow(int $line,?string $date,string $description,?array $money,string $external,array $raw):array
  {
-  $error=null;if($date===null)$error='Data inválida.';elseif($description==='')$error='Descrição vazia.';elseif(mb_strlen($description)>180)$error='Descrição maior que 180 caracteres.';elseif($money===null)$error='Valor inválido.';elseif(preg_match('/^0(?:\\.0{1,4})?$/',$money['amount'])===1)$error='Valor não pode ser zero.';elseif(mb_strlen($external)>180)$error='Identificador externo muito longo.';
+  $error=null;if($date===null)$error='Data inválida.';elseif($description==='')$error='Descrição vazia.';elseif(mb_strlen($description)>180)$error='Descrição maior que 180 caracteres.';elseif($money===null)$error='Valor inválido.';elseif(preg_match('/^0(?:\.0{1,4})?$/',$money['amount'])===1)$error='Valor não pode ser zero.';elseif(mb_strlen($external)>180)$error='Identificador externo muito longo.';
   return ['row_number'=>$line,'status'=>$error===null?'ready':'invalid','error_message'=>$error,'transaction_type'=>$money===null?null:($money['negative']?'expense':'income'),'occurred_on'=>$date,'amount'=>$money['amount']??null,'description'=>$description===''?null:$description,'external_id'=>$external===''?null:$external,'raw_data'=>$raw];
  }
  private function parseDate(string $value):?string

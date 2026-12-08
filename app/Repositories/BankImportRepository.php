@@ -7,7 +7,8 @@ final class BankImportRepository extends Repository
  protected string $model=Tenant::class;
  public function __construct(?Database $db=null){parent::__construct($db);}
  public function account(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,name FROM bank_accounts WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
- public function accounts(int $tenant):array{return $this->database->fetchAll("SELECT uuid,name,currency FROM bank_accounts WHERE tenant_id=:t AND active=TRUE ORDER BY name",['t'=>$tenant]);}\n public function findBatchByHash(int $tenant,int $account,string $hash):?array{return $this->database->fetch("SELECT uuid,status FROM bank_import_batches WHERE tenant_id=:t AND account_id=:a AND file_sha256=:hash",['t'=>$tenant,'a'=>$account,'hash'=>$hash]);}
+ public function accounts(int $tenant):array{return $this->database->fetchAll("SELECT uuid,name,currency FROM bank_accounts WHERE tenant_id=:t AND active=TRUE ORDER BY name",['t'=>$tenant]);}
+ public function findBatchByHash(int $tenant,int $account,string $hash):?array{return $this->database->fetch("SELECT uuid,status FROM bank_import_batches WHERE tenant_id=:t AND account_id=:a AND file_sha256=:hash",['t'=>$tenant,'a'=>$account,'hash'=>$hash]);}
  public function createBatch(int $tenant,int $account,array $data,?int $user):array
  {
   return $this->database->fetch("INSERT INTO bank_import_batches(tenant_id,account_id,file_sha256,original_filename,file_size,file_format,row_count,ready_count,duplicate_count,invalid_count,created_by) VALUES(:t,:a,:hash,:name,:size,:format,:rows,:ready,:duplicates,:invalid,:user) RETURNING id,uuid",['t'=>$tenant,'a'=>$account,'hash'=>$data['hash'],'name'=>$data['name'],'size'=>$data['size'],'format'=>$data['format'],'rows'=>$data['rows'],'ready'=>$data['ready'],'duplicates'=>$data['duplicates'],'invalid'=>$data['invalid'],'user'=>$user])??[];

@@ -34,7 +34,7 @@ O limite padrão é 20 solicitações por dia por tenant, configurável entre 1 
 - Endpoint: `POST https://api.openai.com/v1/responses`.
 - Verificação da chave: `GET https://api.openai.com/v1/models`.
 - Saída estruturada via JSON Schema.
-- Modelo configurável por tenant; padrão inicial: `gpt-6.2-astra`.
+- Modelo configurável por tenant; padrão inicial: `gpt-6.2-sol`.
 - Timeout: `OPENAI_HTTP_TIMEOUT`, com fallback para `HTTP_TIMEOUT`.
 
 O modelo padrão pode ser alterado na tela se não estiver habilitado para a conta OpenAI do tenant.

@@ -34,8 +34,8 @@ final class BankImportRepository extends Repository
  }
  public function markRowImported(int $tenant,int $row,int $transaction):void{$this->database->execute("UPDATE bank_import_rows SET status='imported',result_transaction_id=:transaction WHERE tenant_id=:t AND id=:id",['t'=>$tenant,'id'=>$row,'transaction'=>$transaction]);}
  public function markRowDuplicate(int $tenant,int $row):void{$this->database->execute("UPDATE bank_import_rows SET status='duplicate',error_message='Identificador externo já importado.' WHERE tenant_id=:t AND id=:id",['t'=>$tenant,'id'=>$row]);}
- public function finishBatch(int $tenant,int $batch,int $imported):void
+ public function finishBatch(int $tenant,int $batch,int $imported,int $duplicates):void
  {
-  $this->database->execute("UPDATE bank_import_batches SET imported_count=:imported,status=CASE WHEN :imported_status=ready_count THEN 'completed' ELSE 'partial' END,imported_at=CURRENT_TIMESTAMP WHERE tenant_id=:t AND id=:id",['t'=>$tenant,'id'=>$batch,'imported'=>$imported,'imported_status'=>$imported]);
+  $this->database->execute("UPDATE bank_import_batches SET imported_count=:imported,duplicate_count=duplicate_count+:duplicates,status=CASE WHEN :imported_status=ready_count THEN 'completed' ELSE 'partial' END,imported_at=CURRENT_TIMESTAMP WHERE tenant_id=:t AND id=:id",['t'=>$tenant,'id'=>$batch,'imported'=>$imported,'imported_status'=>$imported,'duplicates'=>$duplicates]);
  }
 }

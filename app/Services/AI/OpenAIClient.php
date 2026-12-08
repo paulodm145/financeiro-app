@@ -3,7 +3,11 @@ namespace App\Services\AI;
 use App\Core\Env;
 final class OpenAIClient
 {
- public function testConnection(string $apiKey):void{$this->request('GET','/models',$apiKey);}
+ public function testConnection(string $apiKey,?string $model=null):void
+ {
+  $response=$this->request('GET','/models',$apiKey);
+  if($model!==null){$available=false;foreach(($response['data']??[]) as $item){if(($item['id']??'')===$model){$available=true;break;}}if(!$available)throw new \\RuntimeException('O modelo configurado não está disponível para esta chave de API.');}
+ }
  public function respond(string $apiKey,string $model,array $input,array $format,int $maxOutputTokens=300):array
  {
   $response=$this->request('POST','/responses',$apiKey,['model'=>$model,'input'=>$input,'text'=>['format'=>$format],'max_output_tokens'=>$maxOutputTokens]);

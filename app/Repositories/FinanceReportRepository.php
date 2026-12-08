@@ -12,7 +12,7 @@ final class FinanceReportRepository extends Repository
  }
  public function summary(int $tenant,string $start,string $end,string $currency):array
  {
-  return $this->database->fetch("SELECT COALESCE(SUM(CASE WHEN t.transaction_type='income' THEN t.amount ELSE 0 END),0) income,COALESCE(SUM(CASE WHEN t.transaction_type='expense' THEN t.amount ELSE 0 END),0) expense,COALESCE(SUM(CASE WHEN t.transaction_type='income' THEN t.amount ELSE 0 END),0)-COALESCE(SUM(CASE WHEN t.transaction_type='expense' THEN t.amount ELSE 0 END),0) net FROM financial_transactions t LEFT JOIN bank_accounts a ON a.tenant_id=t.tenant_id AND a.id=t.account_id WHERE t.tenant_id=:t AND t.status='posted' AND t.transaction_type IN ('income','expense') AND t.occurred_on BETWEEN :start AND :end AND COALESCE(a.currency,'BRL')=:currency",['t'=>$tenant,'start'=>$start,'end'=>$end,'currency'=>$currency])??['income'=>0,'expense'=>0];
+  return $this->database->fetch("SELECT COALESCE(SUM(CASE WHEN t.transaction_type='income' THEN t.amount ELSE 0 END),0) income,COALESCE(SUM(CASE WHEN t.transaction_type='expense' THEN t.amount ELSE 0 END),0) expense,COALESCE(SUM(CASE WHEN t.transaction_type='income' THEN t.amount ELSE 0 END),0)-COALESCE(SUM(CASE WHEN t.transaction_type='expense' THEN t.amount ELSE 0 END),0) net FROM financial_transactions t LEFT JOIN bank_accounts a ON a.tenant_id=t.tenant_id AND a.id=t.account_id WHERE t.tenant_id=:t AND t.status='posted' AND t.transaction_type IN ('income','expense') AND t.occurred_on BETWEEN :start AND :end AND COALESCE(a.currency,'BRL')=:currency",['t'=>$tenant,'start'=>$start,'end'=>$end,'currency'=>$currency])??['income'=>0,'expense'=>0,'net'=>0];
  }
  public function categories(int $tenant,string $start,string $end,string $currency):array
  {

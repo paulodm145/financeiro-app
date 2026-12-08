@@ -16,7 +16,7 @@ final class CreditCardInvoiceService
  public function close(string $uuid):ServiceResult
  {
   if($this->tenant<1)return ServiceResult::fail('tenant_required','Selecione uma conta.');
-  try{return $this->db->transaction(function()use($uuid):ServiceResult{$invoice=$this->repo->invoiceForUpdate($this->tenant,$uuid);if(!$invoice)return ServiceResult::fail('not_found','Fatura não encontrada.');if($invoice['status']!=='open')return ServiceResult::fail('invalid_status','Somente faturas abertas podem ser fechadas.');if((float)$invoice['total_amount']<=0)return ServiceResult::fail('empty_invoice','Não é possível fechar uma fatura sem compras.');$this->repo->close($this->tenant,$uuid);return ServiceResult::ok();});}catch(\Throwable $e){return ServiceResult::fail('database_error','Não foi possível fechar a fatura.');}
+  try{return $this->db->transaction(function()use($uuid):ServiceResult{$invoice=$this->repo->invoiceForUpdate($this->tenant,$uuid);if(!$invoice)return ServiceResult::fail('not_found','Fatura não encontrada.');if($invoice['status']!=='open')return ServiceResult::fail('invalid_status','Somente faturas abertas podem ser fechadas.');if($this->compareDecimal((string)$invoice['total_amount'],'0')<=0)return ServiceResult::fail('empty_invoice','Não é possível fechar uma fatura sem compras.');$this->repo->close($this->tenant,$uuid);return ServiceResult::ok();});}catch(\Throwable $e){return ServiceResult::fail('database_error','Não foi possível fechar a fatura.');}
  }
  public function pay(string $uuid,array $input):ServiceResult
  {
@@ -24,16 +24,15 @@ final class CreditCardInvoiceService
   $amount=trim((string)($input['amount']??''));$date=trim((string)($input['paid_on']??''));$accountUuid=trim((string)($input['account_uuid']??''));
   if(preg_match('/^(?:0|[1-9][0-9]{0,14})(?:\.[0-9]{1,4})?$/',$amount)!==1||$this->compareDecimal($amount,'0')<=0)return ServiceResult::fail('invalid_amount','Informe um valor positivo com até quatro casas decimais.');
   $d=\DateTimeImmutable::createFromFormat('!Y-m-d',$date);if(!$d||$d->format('Y-m-d')!==$date)return ServiceResult::fail('invalid_date','Informe uma data de pagamento válida.');
-  $account=$this->repo->account($this->tenant,$accountUuid);if(!$account)return ServiceResult::fail('account_required','Selecione uma conta ativa.');
+  $account=$this->repo->account($this->tenant,$accountUuid);if(!$account)return ServiceResult::fail('account_required','Selecione uma conta ativa.');if(($account['currency']??'BRL')!=='BRL')return ServiceResult::fail('currency_mismatch','O pagamento desta fatura exige uma conta em BRL.');
   try{return $this->db->transaction(function()use($uuid,$amount,$date,$account,$input):ServiceResult{
    $invoice=$this->repo->invoiceForUpdate($this->tenant,$uuid);if(!$invoice)return ServiceResult::fail('not_found','Fatura não encontrada.');
    if($invoice['status']==='open')return ServiceResult::fail('invoice_open','Feche a fatura antes de registrar o pagamento.');
    if($invoice['status']==='paid')return ServiceResult::fail('invoice_paid','Esta fatura já está totalmente paga.');
-   $outstanding=(string)((float)$invoice['total_amount']-(float)$invoice['paid_amount']);
+   $outstanding=(string)$invoice['outstanding_amount'];
    if($this->compareDecimal($amount,$outstanding)>0)return ServiceResult::fail('overpayment','O pagamento não pode ser maior que o saldo da fatura.');
    $this->repo->addPayment($this->tenant,(int)$invoice['id'],(int)$account['id'],$amount,$date,trim((string)($input['notes']??''))?:null,$this->userId);
-   $paid=(string)((float)$invoice['paid_amount']+(float)$amount);
-   if($this->compareDecimal($paid,(string)$invoice['total_amount'])>=0)$this->repo->markPaid($this->tenant,(int)$invoice['id']);
+   $this->repo->markPaidIfSettled($this->tenant,(int)$invoice['id']);
    return ServiceResult::ok();
   });}catch(\Throwable $e){return ServiceResult::fail('database_error','Não foi possível registrar o pagamento.');}
  }

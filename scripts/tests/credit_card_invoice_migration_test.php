@@ -6,7 +6,7 @@ it('cria faturas e pagamentos com integridade entre tenant, cartão e conta',fun
  $db->pdo()->exec("CREATE TABLE users(id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY)");
  $db->pdo()->exec("CREATE TABLE credit_cards(id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,tenant_id BIGINT NOT NULL,UNIQUE(tenant_id,id),FOREIGN KEY(tenant_id) REFERENCES tenants(id))");
  $db->pdo()->exec("CREATE TABLE bank_accounts(id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,tenant_id BIGINT NOT NULL,UNIQUE(tenant_id,id),FOREIGN KEY(tenant_id) REFERENCES tenants(id))");
- $db->pdo()->exec("INSERT INTO tenants DEFAULT VALUES; INSERT INTO tenants DEFAULT VALUES");
+ $db->pdo()->exec("INSERT INTO tenants DEFAULT VALUES");\n $db->pdo()->exec("INSERT INTO tenants DEFAULT VALUES");
  $tenants=$db->fetchAll("SELECT id FROM tenants ORDER BY id");$a=(int)$tenants[0]['id'];$b=(int)$tenants[1]['id'];
  $db->execute("INSERT INTO credit_cards(tenant_id) VALUES(:t)",['t'=>$a]);$card=(int)$db->fetch("SELECT id FROM credit_cards WHERE tenant_id=:t",['t'=>$a])['id'];
  $db->execute("INSERT INTO bank_accounts(tenant_id) VALUES(:t)",['t'=>$a]);$account=(int)$db->fetch("SELECT id FROM bank_accounts WHERE tenant_id=:t",['t'=>$a])['id'];

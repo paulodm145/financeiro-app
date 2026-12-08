@@ -188,3 +188,13 @@ it('membro comum não pode administrar usuários', function (): void {
         'password' => 'segredo123',
     ])->code());
 });
+
+it('impede remover o proprietário da conta', function (): void {
+    $db = usersTable();
+    $service = userService($db);
+    $owner = seedUser($service, 'Ana', 'ana@exemplo.com');
+    $member = seedUser($service, 'Bia', 'bia@exemplo.com');
+
+    assertSame('owner_protected', $service->delete($owner['uuid'], $member)->code());
+    assertSame('Ana', $service->find($owner['uuid'])['name']);
+});

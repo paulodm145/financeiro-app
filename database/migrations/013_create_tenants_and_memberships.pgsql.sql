@@ -33,6 +33,7 @@ CREATE TABLE tenant_users (
 );
 
 CREATE INDEX tenant_users_user_id_index ON tenant_users (user_id, tenant_id);
+CREATE UNIQUE INDEX tenant_users_single_owner_unique ON tenant_users (tenant_id) WHERE role = 'owner';
 
 -- Instalações que já tinham usuários recebem uma conta inicial única.
 -- O usuário mais antigo vira owner; os demais mantêm acesso administrativo.

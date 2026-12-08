@@ -7,7 +7,7 @@ O projeto usa um único banco PostgreSQL e separa os dados por tenant. Um usuár
 ## Estrutura implementada
 
 - `tenants`: contas pessoais ou empresariais, com ID interno BIGINT e UUID público.
-- `tenant_users`: associação N:N entre usuários e contas, com papéis `owner`, `admin` e `member`.
+- `tenant_users`: associação N:N entre usuários e contas, com papéis `owner`, `admin` e `member`; um índice único parcial garante apenas um owner por conta.
 - `users`: identidade global do usuário. O identificador interno foi elevado para BIGINT e o UUID público passou a usar o tipo nativo UUID do PostgreSQL.
 - `RequireTenant`: valida em cada requisição administrativa se o usuário ainda pertence ao tenant ativo; o ID salvo na sessão nunca é aceito sem validação no banco.
 - `RequireTenantAdmin`: restringe a administração de membros aos papéis owner e admin.

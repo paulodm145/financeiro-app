@@ -25,6 +25,7 @@ return function (Menu $menu): void {
     $menu->item('Faturas de cartão', '/admin/faturas', 'credit-card');
     $menu->item('Importar extratos', '/admin/importacoes', 'file-up');
     $menu->item('Conciliação', '/admin/conciliacao', 'list-checks');
+    $menu->item('Relatórios', '/admin/relatorios', 'chart-no-axes-combined');
     $menu->item('Cadastros financeiros', '/admin/cadastros', 'wallet-cards')->when(static fn (): bool => in_array(Auth::tenant()['role'] ?? '', ['owner', 'admin'], true));
     $menu->item('Usuários', '/admin/users', 'users')
         ->when(static fn (): bool => in_array(Auth::tenant()['role'] ?? '', ['owner', 'admin'], true));

@@ -15,7 +15,7 @@ final class BankImportRepository extends Repository
  }
  public function createRow(int $tenant,int $batch,array $row):void
  {
-  $this->database->execute("INSERT INTO bank_import_rows(tenant_id,batch_id,row_number,external_id,transaction_type,occurred_on,amount,description,raw_data,status,error_message) VALUES(:t,:batch,:number,:external,:type,:date,:amount,:description,CAST(:raw AS JSONB),:status,:error)",['t'=>$tenant,'batch'=>$batch,'number'=>$row['row_number'],'external'=>$row['external_id'],'type'=>$row['transaction_type'],'occurred'=>$row['occurred_on'],'paid'=>$row['occurred_on'],'amount'=>$row['amount'],'description'=>$row['description'],'raw'=>json_encode($row['raw_data'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),'status'=>$row['status'],'error'=>$row['error_message']]);
+  $this->database->execute("INSERT INTO bank_import_rows(tenant_id,batch_id,row_number,external_id,transaction_type,occurred_on,amount,description,raw_data,status,error_message) VALUES(:t,:batch,:number,:external,:type,:date,:amount,:description,CAST(:raw AS JSONB),:status,:error)",['t'=>$tenant,'batch'=>$batch,'number'=>$row['row_number'],'external'=>$row['external_id'],'type'=>$row['transaction_type'],'date'=>$row['occurred_on'],'amount'=>$row['amount'],'description'=>$row['description'],'raw'=>json_encode($row['raw_data'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),'status'=>$row['status'],'error'=>$row['error_message']]);
  }
  public function existingExternalIds(int $tenant,int $account,array $externalIds):array
  {

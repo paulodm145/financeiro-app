@@ -39,11 +39,11 @@ final class FinancialTransactionService
   }
   try{
    $this->db->transaction(function()use($type,$status,$description,$amount,$occurred,$due,$paid,$category,$account,$destination,$card,$cycle,$input):void{
-    if($card!==null&&$cycle!==null){$this->invoiceRepo->ensureInvoice($this->tenant,(int)$card['id'],$cycle);if($this->invoiceRepo->invoiceStatusForUpdate($this->tenant,(int)$card['id'],$cycle)!=='open')throw new \\DomainException('O ciclo da compra pertence a uma fatura já fechada.');}
+    if($card!==null&&$cycle!==null){$this->invoiceRepo->ensureInvoice($this->tenant,(int)$card['id'],$cycle);if($this->invoiceRepo->invoiceStatusForUpdate($this->tenant,(int)$card['id'],$cycle)!=='open')throw new \DomainException('O ciclo da compra pertence a uma fatura já fechada.');}
     $this->repo->create($this->tenant,['type'=>$type,'status'=>$status,'description'=>$description,'amount'=>$amount,'occurred_on'=>$occurred,'due_on'=>$due?:null,'paid_on'=>$paid?:($status==='posted'&&!$card?$occurred:null),'category_id'=>$category?(int)$category['id']:null,'account_id'=>$account?(int)$account['id']:null,'destination_account_id'=>$destination?(int)$destination['id']:null,'credit_card_id'=>$card?(int)$card['id']:null,'notes'=>trim((string)($input['notes']??'')),'created_by'=>$this->userId]);
    });
    return ServiceResult::ok();
-  }catch(\PDOException $e){return ServiceResult::fail('database_error','Não foi possível salvar o lançamento.');}
+  }catch(\DomainException $e){return ServiceResult::fail('invoice_closed',$e->getMessage());}catch(\PDOException $e){return ServiceResult::fail('database_error','Não foi possível salvar o lançamento.');}
  }
  public function confirm(string $uuid):ServiceResult
  {
@@ -52,15 +52,17 @@ final class FinancialTransactionService
   if($item['status']!=='pending')return ServiceResult::fail('invalid_status','Somente lançamentos pendentes podem ser confirmados.');
   $card=null;$cycle=null;
   if($item['credit_card_id']!==null){$card=$this->repo->cardById($this->tenant,(int)$item['credit_card_id']);if($card){$cycle=CreditCardCycle::forDate((string)$item['occurred_on'],(int)$card['closing_day'],(int)$card['due_day']);$invoiceStatus=$this->invoiceRepo->invoiceStatus($this->tenant,(int)$card['id'],$cycle);if($invoiceStatus!==null&&$invoiceStatus!=='open')return ServiceResult::fail('invoice_closed','Não é possível confirmar uma compra de um ciclo cuja fatura já foi fechada.');}}
-  $this->db->transaction(function()use($uuid,$card,$cycle):void{if($card!==null&&$cycle!==null)$this->invoiceRepo->ensureInvoice($this->tenant,(int)$card['id'],$cycle);$this->repo->confirm($this->tenant,$uuid);});
+  try{$this->db->transaction(function()use($uuid,$card,$cycle):void{if($card!==null&&$cycle!==null){$this->invoiceRepo->ensureInvoice($this->tenant,(int)$card['id'],$cycle);if($this->invoiceRepo->invoiceStatusForUpdate($this->tenant,(int)$card['id'],$cycle)!=='open')throw new \DomainException('Não é possível confirmar uma compra de um ciclo cuja fatura já foi fechada.');}$this->repo->confirm($this->tenant,$uuid);});}catch(\DomainException $e){return ServiceResult::fail('invoice_closed',$e->getMessage());}
   return ServiceResult::ok();
  }
  public function cancel(string $uuid):ServiceResult
  {
   if($this->tenant<1||preg_match('/^[0-9a-f-]{36}$/i',$uuid)!==1)return ServiceResult::fail('invalid_transaction','Lançamento inválido.');
   $item=$this->repo->find($this->tenant,$uuid);if(!$item)return ServiceResult::fail('not_found','Lançamento não encontrado.');
-  if($item['credit_card_id']!==null){$card=$this->repo->cardById($this->tenant,(int)$item['credit_card_id']);if($card){$cycle=CreditCardCycle::forDate((string)$item['occurred_on'],(int)$card['closing_day'],(int)$card['due_day']);$invoiceStatus=$this->invoiceRepo->invoiceStatus($this->tenant,(int)$card['id'],$cycle);if($invoiceStatus!==null&&$invoiceStatus!=='open')return ServiceResult::fail('invoice_closed','Não é possível cancelar uma compra de uma fatura já fechada.');}}
-  $this->repo->cancel($this->tenant,$uuid);return ServiceResult::ok();
+  $card=$item['credit_card_id']!==null?$this->repo->cardById($this->tenant,(int)$item['credit_card_id']):null;
+  $cycle=$card?CreditCardCycle::forDate((string)$item['occurred_on'],(int)$card['closing_day'],(int)$card['due_day']):null;
+  try{$this->db->transaction(function()use($uuid,$card,$cycle):void{if($card!==null&&$cycle!==null){$status=$this->invoiceRepo->invoiceStatusForUpdate($this->tenant,(int)$card['id'],$cycle);if($status!==null&&$status!=='open')throw new \DomainException('Não é possível cancelar uma compra de uma fatura já fechada.');}$this->repo->cancel($this->tenant,$uuid);});}catch(\DomainException $e){return ServiceResult::fail('invoice_closed',$e->getMessage());}
+  return ServiceResult::ok();
  }
  private function validDate(string $date):bool{$d=\DateTimeImmutable::createFromFormat('!Y-m-d',$date);return $d!==false&&$d->format('Y-m-d')===$date;}
 }

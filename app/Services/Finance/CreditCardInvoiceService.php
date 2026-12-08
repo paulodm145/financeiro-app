@@ -11,7 +11,8 @@ final class CreditCardInvoiceService
  {
   if($this->tenant<1)return ['invoices'=>[],'accounts'=>[]];
   foreach($this->repo->cardPurchases($this->tenant) as $purchase){$cycle=CreditCardCycle::forDate((string)$purchase['occurred_on'],(int)$purchase['closing_day'],(int)$purchase['due_day']);$this->repo->ensureInvoice($this->tenant,(int)$purchase['credit_card_id'],$cycle);}
-  $invoices=$this->repo->listInvoices($this->tenant);foreach($invoices as &$invoice)$invoice['payments']=$this->repo->payments($this->tenant,(string)$invoice['uuid']);unset($invoice);\n  return ['invoices'=>$invoices,'accounts'=>$this->repo->accounts($this->tenant)];
+  $invoices=$this->repo->listInvoices($this->tenant);foreach($invoices as &$invoice)$invoice['payments']=$this->repo->payments($this->tenant,(string)$invoice['uuid']);unset($invoice);
+  return ['invoices'=>$invoices,'accounts'=>$this->repo->accounts($this->tenant)];
  }
  public function close(string $uuid):ServiceResult
  {

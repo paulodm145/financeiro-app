@@ -29,7 +29,8 @@ final class FinancialTransactionService
    if($type==='expense'&&!in_array($category['category_type'],['expense','both'],true))return ServiceResult::fail('category_type','A categoria selecionada não aceita despesas.');
   }
   if($type==='income'||($type==='expense'&&$cardUuid==='')){$account=$this->repo->account($this->tenant,$accountUuid);if(!$account)return ServiceResult::fail('account_required','Selecione uma conta ativa.');}
-  $cycle=null;\n  if($type==='expense'&&$cardUuid!==''){$card=$this->repo->card($this->tenant,$cardUuid);if(!$card)return ServiceResult::fail('card_required','Selecione um cartão ativo.');if($status==='posted'){$cycle=CreditCardCycle::forDate($occurred,(int)$card['closing_day'],(int)$card['due_day']);$invoiceStatus=$this->invoiceRepo->invoiceStatus($this->tenant,(int)$card['id'],$cycle);if($invoiceStatus!==null&&$invoiceStatus!=='open')return ServiceResult::fail('invoice_closed','O ciclo da compra pertence a uma fatura já fechada.');}}
+  $cycle=null;
+  if($type==='expense'&&$cardUuid!==''){$card=$this->repo->card($this->tenant,$cardUuid);if(!$card)return ServiceResult::fail('card_required','Selecione um cartão ativo.');if($status==='posted'){$cycle=CreditCardCycle::forDate($occurred,(int)$card['closing_day'],(int)$card['due_day']);$invoiceStatus=$this->invoiceRepo->invoiceStatus($this->tenant,(int)$card['id'],$cycle);if($invoiceStatus!==null&&$invoiceStatus!=='open')return ServiceResult::fail('invoice_closed','O ciclo da compra pertence a uma fatura já fechada.');}}
   if($type==='transfer'){
    $account=$this->repo->account($this->tenant,$accountUuid);$destination=$this->repo->account($this->tenant,$destinationUuid);
    if(!$account||!$destination)return ServiceResult::fail('account_required','Selecione as duas contas da transferência.');
@@ -38,7 +39,8 @@ final class FinancialTransactionService
   }
   try{
    $this->db->transaction(function()use($type,$status,$description,$amount,$occurred,$due,$paid,$category,$account,$destination,$card,$cycle,$input):void{
-    if($card!==null&&$cycle!==null)$this->invoiceRepo->ensureInvoice($this->tenant,(int)$card['id'],$cycle);\n    $this->repo->create($this->tenant,['type'=>$type,'status'=>$status,'description'=>$description,'amount'=>$amount,'occurred_on'=>$occurred,'due_on'=>$due?:null,'paid_on'=>$paid?:($status==='posted'&&!$card?$occurred:null),'category_id'=>$category?(int)$category['id']:null,'account_id'=>$account?(int)$account['id']:null,'destination_account_id'=>$destination?(int)$destination['id']:null,'credit_card_id'=>$card?(int)$card['id']:null,'notes'=>trim((string)($input['notes']??'')),'created_by'=>$this->userId]);
+    if($card!==null&&$cycle!==null)$this->invoiceRepo->ensureInvoice($this->tenant,(int)$card['id'],$cycle);
+    $this->repo->create($this->tenant,['type'=>$type,'status'=>$status,'description'=>$description,'amount'=>$amount,'occurred_on'=>$occurred,'due_on'=>$due?:null,'paid_on'=>$paid?:($status==='posted'&&!$card?$occurred:null),'category_id'=>$category?(int)$category['id']:null,'account_id'=>$account?(int)$account['id']:null,'destination_account_id'=>$destination?(int)$destination['id']:null,'credit_card_id'=>$card?(int)$card['id']:null,'notes'=>trim((string)($input['notes']??'')),'created_by'=>$this->userId]);
    });
    return ServiceResult::ok();
   }catch(\PDOException $e){return ServiceResult::fail('database_error','Não foi possível salvar o lançamento.');}

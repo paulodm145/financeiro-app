@@ -37,7 +37,7 @@ final class FinanceAiService
    if($categoryUuid!=='none'&&!isset($allowed[$categoryUuid]))return ServiceResult::fail('invalid_ai_category','A categoria sugerida não pertence à lista permitida.');
    $categoryId=$categoryUuid==='none'?null:$allowed[$categoryUuid];$status=$categoryId===null?'no_suggestion':'pending';
    $suggestion=$this->db->transaction(function()use($transaction,$categoryId,$confidence,$explanation,$settings,$status,$response):array{
-    $created=$this->repo->createSuggestion($this->tenant,(int)$transaction['id'],['original_category_id'=>$transaction['category_id'],'category_id'=>$categoryId,'confidence'=>number_format((float)$confidence,4,'.',''),'explanation'=>mb_substr($explanation,0,1000),'model'=>$settings['model'],'status'=>$status]);
+    $created=$this->repo->createSuggestion($this->tenant,(int)$transaction['id'],['original_category_id'=>$transaction['category_id'],'context_hash'=>$this->contextHash($transaction),'category_id'=>$categoryId,'confidence'=>number_format((float)$confidence,4,'.',''),'explanation'=>mb_substr($explanation,0,1000),'model'=>$settings['model'],'status'=>$status]);
     $usage=$response['usage']??[];$this->settings->addUsage($this->tenant,(int)($usage['input_tokens']??0),(int)($usage['output_tokens']??0));
     return $created;
    });
@@ -50,14 +50,14 @@ final class FinanceAiService
   try{return $this->db->transaction(function()use($suggestionUuid):ServiceResult{
    $suggestion=$this->repo->suggestion($this->tenant,$suggestionUuid,true);if(!$suggestion||$suggestion['status']!=='pending'||$suggestion['suggested_category_id']===null)return ServiceResult::fail('suggestion_not_pending','Sugestão não encontrada ou já revisada.');
    $transaction=$this->repo->transactionById($this->tenant,(int)$suggestion['transaction_id'],true);if(!$transaction||$transaction['status']!=='posted')return ServiceResult::fail('transaction_unavailable','O lançamento não está mais disponível.');
-   $original=$suggestion['original_category_id']===null?null:(int)$suggestion['original_category_id'];$current=$transaction['category_id']===null?null:(int)$transaction['category_id'];if($original!==$current)return ServiceResult::fail('transaction_changed','A categoria do lançamento mudou desde a sugestão. Solicite uma nova sugestão.');
+   $original=$suggestion['original_category_id']===null?null:(int)$suggestion['original_category_id'];$current=$transaction['category_id']===null?null:(int)$transaction['category_id'];if($original!==$current||!hash_equals((string)$suggestion['transaction_context_hash'],$this->contextHash($transaction)))return ServiceResult::fail('transaction_changed','O lançamento mudou desde a sugestão. Solicite uma nova sugestão.');
    $category=$this->repo->categoryById($this->tenant,(int)$suggestion['suggested_category_id']);if(!$category)return ServiceResult::fail('category_unavailable','A categoria sugerida não está mais ativa.');
    if($transaction['transaction_type']==='income'&&!in_array($category['category_type'],['income','both'],true))return ServiceResult::fail('category_type','A categoria não aceita receitas.');
    if($transaction['transaction_type']==='expense'&&!in_array($category['category_type'],['expense','both'],true))return ServiceResult::fail('category_type','A categoria não aceita despesas.');
    $this->repo->applySuggestion($this->tenant,(int)$transaction['id'],(int)$category['id']);$this->repo->markApplied($this->tenant,(int)$suggestion['id'],$this->userId);return ServiceResult::ok();
   });}catch(\Throwable $e){return ServiceResult::fail('apply_failed','Não foi possível aplicar a sugestão.');}
  }
- public function reject(string $suggestionUuid):ServiceResult
+ private function contextHash(array $transaction):string\n {\n  $context=['type'=>(string)$transaction['transaction_type'],'description'=>(string)$transaction['description'],'amount'=>(string)$transaction['amount'],'occurred_on'=>(string)$transaction['occurred_on'],'currency'=>(string)$transaction['currency'],'account_id'=>$transaction['account_id']===null?null:(string)$transaction['account_id'],'credit_card_id'=>$transaction['credit_card_id']===null?null:(string)$transaction['credit_card_id'],'category_id'=>$transaction['category_id']===null?null:(string)$transaction['category_id']];\n  return hash('sha256',json_encode($context,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?:'');\n }\n public function reject(string $suggestionUuid):ServiceResult
  {
   if($this->tenant<1)return ServiceResult::fail('tenant_required','Selecione uma conta.');
   try{return $this->db->transaction(function()use($suggestionUuid):ServiceResult{$suggestion=$this->repo->suggestion($this->tenant,$suggestionUuid,true);if(!$suggestion||$suggestion['status']!=='pending')return ServiceResult::fail('suggestion_not_pending','Sugestão não encontrada ou já revisada.');$this->repo->reject($this->tenant,(int)$suggestion['id'],$this->userId);return ServiceResult::ok();});}

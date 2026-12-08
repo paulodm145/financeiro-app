@@ -57,7 +57,12 @@ final class FinanceAiService
    $this->repo->applySuggestion($this->tenant,(int)$transaction['id'],(int)$category['id']);$this->repo->markApplied($this->tenant,(int)$suggestion['id'],$this->userId);return ServiceResult::ok();
   });}catch(\Throwable $e){return ServiceResult::fail('apply_failed','Não foi possível aplicar a sugestão.');}
  }
- private function contextHash(array $transaction):string\n {\n  $context=['type'=>(string)$transaction['transaction_type'],'description'=>(string)$transaction['description'],'amount'=>(string)$transaction['amount'],'occurred_on'=>(string)$transaction['occurred_on'],'currency'=>(string)$transaction['currency'],'account_id'=>$transaction['account_id']===null?null:(string)$transaction['account_id'],'credit_card_id'=>$transaction['credit_card_id']===null?null:(string)$transaction['credit_card_id'],'category_id'=>$transaction['category_id']===null?null:(string)$transaction['category_id']];\n  return hash('sha256',json_encode($context,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?:'');\n }\n public function reject(string $suggestionUuid):ServiceResult
+ private function contextHash(array $transaction):string
+ {
+  $context=['type'=>(string)$transaction['transaction_type'],'description'=>(string)$transaction['description'],'amount'=>(string)$transaction['amount'],'occurred_on'=>(string)$transaction['occurred_on'],'currency'=>(string)$transaction['currency'],'account_id'=>$transaction['account_id']===null?null:(string)$transaction['account_id'],'credit_card_id'=>$transaction['credit_card_id']===null?null:(string)$transaction['credit_card_id'],'category_id'=>$transaction['category_id']===null?null:(string)$transaction['category_id']];
+  return hash('sha256',json_encode($context,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)?:'');
+ }
+ public function reject(string $suggestionUuid):ServiceResult
  {
   if($this->tenant<1)return ServiceResult::fail('tenant_required','Selecione uma conta.');
   try{return $this->db->transaction(function()use($suggestionUuid):ServiceResult{$suggestion=$this->repo->suggestion($this->tenant,$suggestionUuid,true);if(!$suggestion||$suggestion['status']!=='pending')return ServiceResult::fail('suggestion_not_pending','Sugestão não encontrada ou já revisada.');$this->repo->reject($this->tenant,(int)$suggestion['id'],$this->userId);return ServiceResult::ok();});}

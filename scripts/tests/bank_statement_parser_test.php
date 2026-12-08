@@ -20,3 +20,10 @@ it('interpreta OFX SGML e extrai FITID como identificador confiável',function()
  assertSame(null,$parsed['error']);assertSame(1,count($parsed['rows']));
  assertSame('2026-12-05',$parsed['rows'][0]['occurred_on']);assertSame('expense',$parsed['rows'][0]['transaction_type']);assertSame('45.67',$parsed['rows'][0]['amount']);assertSame('OFX-123',$parsed['rows'][0]['external_id']);
 });
+
+it('identifica transferências declaradas explicitamente no CSV',function():void{
+ $csv="Data;Descrição;Valor;Tipo\n05/12/2026;Transferência entre contas;-100,00;Transferência";
+ $parsed=(new App\Services\Finance\BankStatementParser())->parse($csv,'csv');
+ assertSame('invalid',$parsed['rows'][0]['status']);
+ assertContains('Transferência',(string)$parsed['rows'][0]['error_message']);
+});

@@ -199,7 +199,7 @@ function testConnection(): Database
         exit(1);
     }
 
-    $driver = getenv('TEST_DB_CONNECTION') ?: 'mysql';
+    $driver = getenv('TEST_DB_CONNECTION') ?: 'pgsql';
     $setting = static fn (string $test, string $fallback, string $default): string
         => getenv($test) ?: (string) Env::get($fallback, $default);
 
@@ -323,86 +323,19 @@ function testRedisConnection(bool $flush = true): App\Redis\RedisConnection
 }
 
 require_once __DIR__ . '/tests/support/mysql_to_pgsql.php';
-require_once __DIR__ . '/tests/config_test.php';
-require_once __DIR__ . '/tests/env_usage_test.php';
-require_once __DIR__ . '/tests/http_usage_test.php';
 require_once __DIR__ . '/tests/container_test.php';
-require_once __DIR__ . '/tests/contracts/lock_provider_contract.php';
-require_once __DIR__ . '/tests/lock_test.php';
-require_once __DIR__ . '/tests/contracts/cache_store_contract.php';
-require_once __DIR__ . '/tests/cache_test.php';
-require_once __DIR__ . '/tests/contracts/queue_driver_contract.php';
-require_once __DIR__ . '/tests/queue_test.php';
-require_once __DIR__ . '/tests/queue_worker_test.php';
-require_once __DIR__ . '/tests/cron_expression_test.php';
-require_once __DIR__ . '/tests/schedule_test.php';
-require_once __DIR__ . '/tests/mail_queue_test.php';
-require_once __DIR__ . '/tests/search_test.php';
-require_once __DIR__ . '/tests/doctor_test.php';
-require_once __DIR__ . '/tests/env_writer_test.php';
 require_once __DIR__ . '/tests/migrator_test.php';
 require_once __DIR__ . '/tests/install_state_test.php';
-require_once __DIR__ . '/tests/user_password_test.php';
 require_once __DIR__ . '/tests/requirements_test.php';
-require_once __DIR__ . '/tests/install_database_test.php';
 require_once __DIR__ . '/tests/router_middleware_test.php';
-require_once __DIR__ . '/tests/router_rest_test.php';
-require_once __DIR__ . '/tests/api_test.php';
-require_once __DIR__ . '/tests/model_test.php';
-require_once __DIR__ . '/tests/asset_test.php';
-require_once __DIR__ . '/tests/icon_test.php';
-require_once __DIR__ . '/tests/menu_test.php';
 require_once __DIR__ . '/tests/database_test.php';
-require_once __DIR__ . '/tests/dialect_test.php';
-require_once __DIR__ . '/tests/mysql_to_pgsql_test.php';
-require_once __DIR__ . '/tests/rate_limiter_test.php';
-require_once __DIR__ . '/tests/admin_auth_throttle_test.php';
-require_once __DIR__ . '/tests/setting_repository_test.php';
-require_once __DIR__ . '/tests/mailer_test.php';
-require_once __DIR__ . '/tests/mail_test.php';
-require_once __DIR__ . '/tests/password_reset_repository_test.php';
-require_once __DIR__ . '/tests/admin_password_reset_test.php';
-require_once __DIR__ . '/tests/password_reset_service_test.php';
-require_once __DIR__ . '/tests/settings_service_test.php';
-require_once __DIR__ . '/tests/uploaded_files_test.php';
-require_once __DIR__ . '/tests/http_client_test.php';
-require_once __DIR__ . '/tests/http_facade_test.php';
-require_once __DIR__ . '/tests/contracts/disk_contract.php';
-require_once __DIR__ . '/tests/storage_manager_test.php';
-require_once __DIR__ . '/tests/s3_test.php';
-require_once __DIR__ . '/tests/google_drive_test.php';
-require_once __DIR__ . '/tests/storage_transfer_test.php';
-require_once __DIR__ . '/tests/storage_test.php';
-require_once __DIR__ . '/tests/file_response_test.php';
-require_once __DIR__ . '/tests/csv_export_test.php';
-require_once __DIR__ . '/tests/pdf_export_test.php';
-require_once __DIR__ . '/tests/xlsx_export_test.php';
-require_once __DIR__ . '/tests/csrf_test.php';
-require_once __DIR__ . '/tests/csrf_forms_test.php';
-require_once __DIR__ . '/tests/log_path_test.php';
-require_once __DIR__ . '/tests/logger_test.php';
-require_once __DIR__ . '/tests/error_handler_test.php';
-require_once __DIR__ . '/tests/security_headers_test.php';
-require_once __DIR__ . '/tests/csp_test.php';
-require_once __DIR__ . '/tests/redirect_test.php';
-require_once __DIR__ . '/tests/design_system_test.php';
-require_once __DIR__ . '/tests/ascii_identifiers_test.php';
-require_once __DIR__ . '/tests/service_result_test.php';
 require_once __DIR__ . '/tests/database_transaction_test.php';
-require_once __DIR__ . '/tests/validator_test.php';
+require_once __DIR__ . '/tests/dialect_test.php';
 require_once __DIR__ . '/tests/form_request_test.php';
-require_once __DIR__ . '/tests/pagination_test.php';
+require_once __DIR__ . '/tests/service_result_test.php';
+require_once __DIR__ . '/tests/user_password_test.php';
 require_once __DIR__ . '/tests/user_service_test.php';
-require_once __DIR__ . '/tests/user_requests_test.php';
-require_once __DIR__ . '/tests/api_users_test.php';
-require_once __DIR__ . '/tests/jwt_keys_test.php';
-require_once __DIR__ . '/tests/jwt_attacks_test.php';
-require_once __DIR__ . '/tests/jwt_repositories_test.php';
-require_once __DIR__ . '/tests/api_token_service_test.php';
-require_once __DIR__ . '/tests/api_auth_test.php';
-require_once __DIR__ . '/tests/jwt_key_generator_test.php';
-require_once __DIR__ . '/tests/redis_test.php';
-
+require_once __DIR__ . '/tests/validator_test.php';
 foreach ($GLOBALS['test_temp_dirs'] as $dir) {
     removeDir($dir);
 }

@@ -39,7 +39,7 @@ return function (Router $router): void {
     $router->get('/admin', [AdminDashboardController::class, 'index'], [RequireAuth::class, RequireTenant::class]);
     $router->get('/admin/tenants', [AdminTenantController::class, 'index'], [RequireAuth::class]);
     $router->post('/admin/tenants', [AdminTenantController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class]);
-    $router->post('/admin/tenants/{tenantUuid}/switch', [AdminTenantController::class, 'switch'], [VerifyCsrfToken::class, RequireAuth::class]);
+    $router->post('/admin/tenants/{tenantUuid}/switch', [AdminTenantController::class, 'changeActive'], [VerifyCsrfToken::class, RequireAuth::class]);
     $router->get('/admin/users', [AdminUserController::class, 'index'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
     $router->get('/admin/users/create', [AdminUserController::class, 'create'], [RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);
     $router->post('/admin/users', [AdminUserController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class, RequireTenantAdmin::class]);

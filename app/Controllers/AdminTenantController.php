@@ -50,7 +50,7 @@ final class AdminTenantController
         Redirect::to('/admin');
     }
 
-    public function switch(string $tenantUuid): void
+    public function changeActive(string $tenantUuid): void
     {
         $user = Auth::user();
         $tenant = $this->tenants->findForUserByUuid((string) $user['uuid'], $tenantUuid);

@@ -37,7 +37,7 @@ final class FinancialTransactionService
   }
   try{
    $this->db->transaction(function()use($type,$status,$description,$amount,$occurred,$due,$paid,$category,$account,$destination,$card,$input):void{
-    $this->repo->create($this->tenant,['type'=>$type,'status'=>$status,'description'=>$description,'amount'=>$amount,'occurred_on'=>$occurred,'due_on'=>$due?:null,'paid_on'=>$paid?:($status==='posted'?$occurred:null),'category_id'=>$category?(int)$category['id']:null,'account_id'=>$account?(int)$account['id']:null,'destination_account_id'=>$destination?(int)$destination['id']:null,'credit_card_id'=>$card?(int)$card['id']:null,'notes'=>trim((string)($input['notes']??'')),'created_by'=>$this->userId]);
+    $this->repo->create($this->tenant,['type'=>$type,'status'=>$status,'description'=>$description,'amount'=>$amount,'occurred_on'=>$occurred,'due_on'=>$due?:null,'paid_on'=>$paid?:($status==='posted'&&!$card?$occurred:null),'category_id'=>$category?(int)$category['id']:null,'account_id'=>$account?(int)$account['id']:null,'destination_account_id'=>$destination?(int)$destination['id']:null,'credit_card_id'=>$card?(int)$card['id']:null,'notes'=>trim((string)($input['notes']??'')),'created_by'=>$this->userId]);
    });
    return ServiceResult::ok();
   }catch(\PDOException $e){return ServiceResult::fail('database_error','Não foi possível salvar o lançamento.');}

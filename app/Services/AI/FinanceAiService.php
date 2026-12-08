@@ -36,11 +36,13 @@ final class FinanceAiService
    if(!is_numeric($confidence)||(float)$confidence<0||(float)$confidence>1||$explanation==='')return ServiceResult::fail('invalid_ai_response','A IA retornou uma sugestão incompleta.');
    if($categoryUuid!=='none'&&!isset($allowed[$categoryUuid]))return ServiceResult::fail('invalid_ai_category','A categoria sugerida não pertence à lista permitida.');
    $categoryId=$categoryUuid==='none'?null:$allowed[$categoryUuid];$status=$categoryId===null?'no_suggestion':'pending';
-   $suggestion=$this->db->transaction(function()use($transaction,$categoryId,$confidence,$explanation,$settings,$status,$response):array{
-    $created=$this->repo->createSuggestion($this->tenant,(int)$transaction['id'],['original_category_id'=>$transaction['category_id'],'context_hash'=>$this->contextHash($transaction),'category_id'=>$categoryId,'confidence'=>number_format((float)$confidence,4,'.',''),'explanation'=>mb_substr($explanation,0,1000),'model'=>$settings['model'],'status'=>$status]);
+   $suggestion=$this->db->transaction(function()use($transaction,$categoryId,$confidence,$explanation,$settings,$status,$response):array|ServiceResult{
     $usage=$response['usage']??[];$this->settings->addUsage($this->tenant,(int)($usage['input_tokens']??0),(int)($usage['output_tokens']??0));
-    return $created;
+    $current=$this->repo->transactionById($this->tenant,(int)$transaction['id'],true);
+    if(!$current||$current['status']!=='posted'||!hash_equals($this->contextHash($transaction),$this->contextHash($current)))return ServiceResult::fail('transaction_changed','O lançamento mudou durante a análise. Solicite uma nova sugestão.');
+    return $this->repo->createSuggestion($this->tenant,(int)$transaction['id'],['original_category_id'=>$transaction['category_id'],'context_hash'=>$this->contextHash($transaction),'category_id'=>$categoryId,'confidence'=>number_format((float)$confidence,4,'.',''),'explanation'=>mb_substr($explanation,0,1000),'model'=>$settings['model'],'status'=>$status]);
    });
+   if($suggestion instanceof ServiceResult)return $suggestion;
    return ServiceResult::ok(['suggestion_uuid'=>$suggestion['uuid']??null,'category_uuid'=>$categoryUuid,'confidence'=>(float)$confidence,'explanation'=>$explanation,'status'=>$status]);
   }catch(\Throwable $e){return ServiceResult::fail('ai_request_failed','Não foi possível obter uma sugestão da IA. Verifique a configuração e tente novamente.');}
  }

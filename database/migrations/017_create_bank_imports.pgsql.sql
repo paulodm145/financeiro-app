@@ -23,6 +23,7 @@ CREATE TABLE bank_import_batches (
  CONSTRAINT bank_import_batches_file_unique UNIQUE(tenant_id,account_id,file_sha256)
 );
 CREATE INDEX bank_import_batches_tenant_date_idx ON bank_import_batches(tenant_id,created_at DESC);
+ALTER TABLE financial_transactions ADD CONSTRAINT financial_transactions_tenant_id_unique UNIQUE(tenant_id,id);
 ALTER TABLE financial_transactions ADD COLUMN source VARCHAR(20) NOT NULL DEFAULT 'manual' CHECK(source IN ('manual','import'));
 ALTER TABLE financial_transactions ADD COLUMN external_id VARCHAR(180) NULL;
 ALTER TABLE financial_transactions ADD COLUMN import_batch_id BIGINT NULL;

@@ -36,6 +36,13 @@ it('garante isolamento por tenant, estrutura de tipos e cálculo de saldos', fun
  $db->execute("INSERT INTO credit_card_invoice_payments(tenant_id,invoice_id,account_id,amount,paid_on) VALUES(:t,:i,:a,5,'2026-02-05')",['t'=>$a,'i'=>$invoice,'a'=>$one]);
  $balances=$repo->summary($a);
  assertSame('90.0000',(string)$balances[0]['current_balance'],'pagamento de fatura deve reduzir caixa sem duplicar despesa');
+ $report=new App\Repositories\FinanceReportRepository($db);$monthly=$report->summary($a,'2026-01-01','2026-01-31','BRL');
+ assertSame('20.0000',(string)$monthly['income'],'transferências não devem aumentar receitas do relatório');
+ assertSame('35.0000',(string)$monthly['expense'],'compra no cartão entra como despesa, pagamento de fatura não duplica o valor');
+ assertSame('-15.0000',(string)$monthly['net'],'resultado mensal deve excluir transferências e liquidações de fatura');
+ assertSame('BRL',(string)$report->currencies($a)[0]['currency'],'relatório deve listar moeda disponível');
+ $trend=$report->trend($a,'2026-01-01','2026-01-31','BRL');assertSame('2026-01',(string)$trend[0]['month']);assertSame('35.0000',(string)$trend[0]['expense']);
+ assertSame(3,count($report->transactions($a,'2026-01-01','2026-01-31','BRL')),'listagem exclui transferências e não duplica pagamento de fatura');
  $pending=$db->fetch("INSERT INTO financial_transactions(tenant_id,transaction_type,status,description,amount,occurred_on,category_id,account_id) VALUES(:t,'income','pending','Pendente',50,'2026-01-06',:c,:a) RETURNING uuid",['t'=>$a,'c'=>(int)$cat[0]['id'],'a'=>$two]);
  $repo->confirm($a,(string)$pending['uuid']);
  $balances=$repo->summary($a);

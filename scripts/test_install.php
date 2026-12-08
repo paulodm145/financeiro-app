@@ -342,6 +342,7 @@ require_once __DIR__ . '/tests/credit_card_cycle_test.php';
 require_once __DIR__ . '/tests/credit_card_invoice_migration_test.php';
 require_once __DIR__ . '/tests/bank_statement_parser_test.php';
 require_once __DIR__ . '/tests/bank_import_migration_test.php';
+require_once __DIR__ . '/tests/investment_migration_test.php';
 require_once __DIR__ . '/tests/validator_test.php';
 foreach ($GLOBALS['test_temp_dirs'] as $dir) {
     removeDir($dir);

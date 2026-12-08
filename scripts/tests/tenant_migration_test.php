@@ -35,6 +35,9 @@ it('migra usuários existentes para BIGINT/UUID e cria a conta inicial', functio
     $idType = $db->fetch(
         "SELECT data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'id'"
     );
+    $identityMode = $db->fetch(
+        "SELECT identity_generation FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'id'"
+    );
     $uuidType = $db->fetch(
         "SELECT data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'uuid'"
     );
@@ -43,6 +46,7 @@ it('migra usuários existentes para BIGINT/UUID e cria a conta inicial', functio
     );
 
     assertSame('bigint', $idType['data_type']);
+    assertSame('ALWAYS', $identityMode['identity_generation']);
     assertSame('uuid', $uuidType['data_type']);
     assertSame('bigint', $refreshUserIdType['data_type']);
     assertSame(1, (int) $db->fetch('SELECT COUNT(*) AS total FROM tenants')['total']);

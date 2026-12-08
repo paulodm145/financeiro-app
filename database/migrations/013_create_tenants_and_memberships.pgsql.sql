@@ -3,6 +3,7 @@
 ALTER TABLE refresh_tokens DROP CONSTRAINT refresh_tokens_user_id_fkey;
 
 ALTER TABLE users ALTER COLUMN id TYPE BIGINT;
+ALTER TABLE users ALTER COLUMN id SET GENERATED ALWAYS;
 ALTER SEQUENCE IF EXISTS users_id_seq AS BIGINT;
 ALTER TABLE refresh_tokens ALTER COLUMN user_id TYPE BIGINT;
 ALTER TABLE refresh_tokens

@@ -28,7 +28,7 @@ final class FinancialTransactionRepository extends Repository
    'tenant'=>$tenant,'type'=>$data['type'],'status'=>$data['status'],'description'=>$data['description'],'amount'=>$data['amount'],'occurred'=>$data['occurred_on'],'due'=>$data['due_on']?:null,'paid'=>$data['paid_on']?:null,'category'=>$data['category_id'],'account'=>$data['account_id'],'destination'=>$data['destination_account_id'],'card'=>$data['credit_card_id'],'notes'=>$data['notes']?:null,'creator'=>$data['created_by']
   ]);
  }
- public function find(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,transaction_type,credit_card_id,occurred_on FROM financial_transactions WHERE tenant_id=:t AND uuid=:uuid AND status <> 'cancelled'",['t'=>$tenant,'uuid'=>$uuid]);}
+ public function find(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,transaction_type,status,credit_card_id,occurred_on FROM financial_transactions WHERE tenant_id=:t AND uuid=:uuid AND status <> 'cancelled'",['t'=>$tenant,'uuid'=>$uuid]);}
  public function confirm(int $tenant,string $uuid):void{$this->database->execute("UPDATE financial_transactions SET status='posted',paid_on=CASE WHEN credit_card_id IS NULL THEN CURRENT_DATE ELSE NULL END,updated_at=CURRENT_TIMESTAMP WHERE tenant_id=:t AND uuid=:uuid AND status='pending'",['t'=>$tenant,'uuid'=>$uuid]);}
  public function cancel(int $tenant,string $uuid):void{$this->database->execute("UPDATE financial_transactions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE tenant_id=:t AND uuid=:uuid AND status <> 'cancelled'",['t'=>$tenant,'uuid'=>$uuid]);}
  public function summary(int $tenant):array

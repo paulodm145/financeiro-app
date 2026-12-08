@@ -49,7 +49,8 @@ final class FinancialTransactionService
  public function cancel(string $uuid):ServiceResult
  {
   if($this->tenant<1||preg_match('/^[0-9a-f-]{36}$/i',$uuid)!==1)return ServiceResult::fail('invalid_transaction','Lançamento inválido.');
-  if(!$this->repo->find($this->tenant,$uuid))return ServiceResult::fail('not_found','Lançamento não encontrado.');
+  $item=$this->repo->find($this->tenant,$uuid);if(!$item)return ServiceResult::fail('not_found','Lançamento não encontrado.');
+  if($item['credit_card_id']!==null){$card=$this->repo->cardById($this->tenant,(int)$item['credit_card_id']);if($card){$cycle=CreditCardCycle::forDate((string)$item['occurred_on'],(int)$card['closing_day'],(int)$card['due_day']);$invoiceStatus=$this->invoiceRepo->invoiceStatus($this->tenant,(int)$card['id'],$cycle);if($invoiceStatus!==null&&$invoiceStatus!=='open')return ServiceResult::fail('invoice_closed','Não é possível cancelar uma compra de uma fatura já fechada.');}}
   $this->repo->cancel($this->tenant,$uuid);return ServiceResult::ok();
  }
  private function validDate(string $date):bool{$d=\DateTimeImmutable::createFromFormat('!Y-m-d',$date);return $d!==false&&$d->format('Y-m-d')===$date;}

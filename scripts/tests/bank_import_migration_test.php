@@ -8,12 +8,12 @@ it('cria lotes e linhas com integridade tenant e impede IDs externos repetidos',
  $db->pdo()->exec("CREATE TABLE financial_transactions(id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,tenant_id BIGINT NOT NULL,account_id BIGINT NULL,status VARCHAR(20) NOT NULL DEFAULT 'posted')");
  $db->pdo()->exec("INSERT INTO tenants DEFAULT VALUES");$db->pdo()->exec("INSERT INTO tenants DEFAULT VALUES");
  $tenants=$db->fetchAll("SELECT id FROM tenants ORDER BY id");$a=(int)$tenants[0]['id'];$b=(int)$tenants[1]['id'];
- $db->execute("INSERT INTO bank_accounts(tenant_id) VALUES(:t)",['t'=>$a]);$account=(int)$db->fetch("SELECT id FROM bank_accounts WHERE tenant_id=:t",['t'=>$a])['id'];
+ $db->execute("INSERT INTO bank_accounts(tenant_id) VALUES(:t)",['t'=>$a]);$accounts=$db->fetchAll("SELECT id FROM bank_accounts WHERE tenant_id=:t ORDER BY id",['t'=>$a]);$account=(int)$accounts[0]['id'];$otherAccount=(int)$accounts[1]['id'];
  runMigrationFixture($db,'017_create_bank_imports.pgsql.sql');
  runMigrationFixture($db,'018_add_transaction_reconciliation.pgsql.sql');
  $batch=$db->fetch("INSERT INTO bank_import_batches(tenant_id,account_id,file_sha256,original_filename,file_size,file_format,row_count,ready_count) VALUES(:t,:a,:hash,'extrato.ofx',100,'ofx',1,1) RETURNING id",['t'=>$a,'a'=>$account,'hash'=>str_repeat('a',64)]);
  $batchId=(int)$batch['id'];
- $db->execute("INSERT INTO financial_transactions(tenant_id,account_id,source,external_id,import_batch_id,import_account_id,reconciliation_status) VALUES(:t,:a,'import','FIT-1',:batch,:a,'pending')",['t'=>$a,'a'=>$account,'batch'=>$batchId]);
+ $db->execute("INSERT INTO financial_transactions(tenant_id,account_id,source,external_id,import_batch_id,import_account_id,reconciliation_status) VALUES(:t,:other,'import','FIT-1',:batch,:a,'pending')",['t'=>$a,'other'=>$otherAccount,'a'=>$account,'batch'=>$batchId]);
  $transaction=(int)$db->fetch("SELECT id FROM financial_transactions WHERE tenant_id=:t",['t'=>$a])['id'];
  $db->execute("INSERT INTO bank_import_rows(tenant_id,batch_id,row_number,external_id,transaction_type,occurred_on,amount,description,raw_data,status,result_transaction_id) VALUES(:t,:batch,1,'FIT-1','expense','2026-12-05',10,'Mercado','{}','imported',:transaction)",['t'=>$a,'batch'=>$batchId,'transaction'=>$transaction]);
  assertThrows(function()use($db,$a,$account,$batchId):void{$db->execute("INSERT INTO financial_transactions(tenant_id,account_id,source,external_id,import_batch_id,import_account_id,reconciliation_status) VALUES(:t,:a,'import','FIT-1',:batch,:a,'pending')",['t'=>$a,'a'=>$account,'batch'=>$batchId]);},'o ID externo não pode ser importado duas vezes na mesma conta');

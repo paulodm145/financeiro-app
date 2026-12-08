@@ -12,7 +12,7 @@ $menuBlocks = \App\Http\Menu\Menu::admin()->build((string) ($_SERVER['REQUEST_UR
     </div>
     <div class="offcanvas-body d-flex flex-column p-0">
         <a class="admin-brand d-none d-lg-flex" href="/admin">Financeiro</a>
-        <div class="px-3 py-2 text-white-50 small"><?= e(\\App\\Core\\Auth::tenant()['name'] ?? 'Conta') ?></div>
+        <div class="px-3 py-2 text-white-50 small"><?= e(App\\Core\\Auth::tenant()['name'] ?? 'Conta') ?></div>
         <nav class="admin-nav">
             <?php foreach ($menuBlocks as $menuBlock): ?>
                 <?php if ($menuBlock['title'] !== null): ?>

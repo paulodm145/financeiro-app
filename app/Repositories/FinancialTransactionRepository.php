@@ -28,14 +28,19 @@ final class FinancialTransactionRepository extends Repository
    'tenant'=>$tenant,'type'=>$data['type'],'status'=>$data['status'],'description'=>$data['description'],'amount'=>$data['amount'],'occurred'=>$data['occurred_on'],'due'=>$data['due_on']?:null,'paid'=>$data['paid_on']?:null,'category'=>$data['category_id'],'account'=>$data['account_id'],'destination'=>$data['destination_account_id'],'card'=>$data['credit_card_id'],'notes'=>$data['notes']?:null,'creator'=>$data['created_by']
   ]);
  }
- public function find(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id FROM financial_transactions WHERE tenant_id=:t AND uuid=:uuid AND status <> 'cancelled'",['t'=>$tenant,'uuid'=>$uuid]);}
+ public function find(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,transaction_type,status,credit_card_id,occurred_on FROM financial_transactions WHERE tenant_id=:t AND uuid=:uuid AND status <> 'cancelled'",['t'=>$tenant,'uuid'=>$uuid]);}
  public function confirm(int $tenant,string $uuid):void{$this->database->execute("UPDATE financial_transactions SET status='posted',paid_on=CASE WHEN credit_card_id IS NULL THEN CURRENT_DATE ELSE NULL END,updated_at=CURRENT_TIMESTAMP WHERE tenant_id=:t AND uuid=:uuid AND status='pending'",['t'=>$tenant,'uuid'=>$uuid]);}
  public function cancel(int $tenant,string $uuid):void{$this->database->execute("UPDATE financial_transactions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE tenant_id=:t AND uuid=:uuid AND status <> 'cancelled'",['t'=>$tenant,'uuid'=>$uuid]);}
  public function summary(int $tenant):array
  {
-  return $this->database->fetchAll("SELECT a.uuid,a.name,a.currency,a.opening_balance,a.opening_balance + COALESCE(SUM(CASE WHEN t.status='posted' AND t.transaction_type='income' THEN t.amount WHEN t.status='posted' AND t.transaction_type='expense' THEN -t.amount WHEN t.status='posted' AND t.transaction_type='transfer' AND t.destination_account_id=a.id THEN t.amount WHEN t.status='posted' AND t.transaction_type='transfer' AND t.account_id=a.id THEN -t.amount ELSE 0 END),0) AS current_balance FROM bank_accounts a LEFT JOIN financial_transactions t ON t.tenant_id=a.tenant_id AND (t.account_id=a.id OR t.destination_account_id=a.id) AND (a.opening_balance_date IS NULL OR COALESCE(t.paid_on,t.occurred_on) >= a.opening_balance_date) WHERE a.tenant_id=:t AND a.active=TRUE GROUP BY a.id ORDER BY a.name",['t'=>$tenant]);
+  return $this->database->fetchAll("SELECT a.uuid,a.name,a.currency,a.opening_balance,
+   a.opening_balance
+   + COALESCE((SELECT SUM(CASE WHEN t.transaction_type='income' THEN t.amount WHEN t.transaction_type='expense' THEN -t.amount WHEN t.transaction_type='transfer' AND t.destination_account_id=a.id THEN t.amount WHEN t.transaction_type='transfer' AND t.account_id=a.id THEN -t.amount ELSE 0 END) FROM financial_transactions t WHERE t.tenant_id=a.tenant_id AND (t.account_id=a.id OR t.destination_account_id=a.id) AND t.status='posted' AND (a.opening_balance_date IS NULL OR COALESCE(t.paid_on,t.occurred_on)>=a.opening_balance_date)),0)
+   - COALESCE((SELECT SUM(p.amount) FROM credit_card_invoice_payments p WHERE p.tenant_id=a.tenant_id AND p.account_id=a.id AND p.status='posted' AND (a.opening_balance_date IS NULL OR p.paid_on>=a.opening_balance_date)),0) AS current_balance
+   FROM bank_accounts a WHERE a.tenant_id=:t AND a.active=TRUE ORDER BY a.name",['t'=>$tenant]);
  }
  public function category(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,category_type FROM categories WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
  public function account(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,currency FROM bank_accounts WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
- public function card(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id FROM credit_cards WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
+ public function cardById(int $tenant,int $id):?array{return $this->database->fetch("SELECT id,closing_day,due_day FROM credit_cards WHERE tenant_id=:t AND id=:id",['t'=>$tenant,'id'=>$id]);}
+ public function card(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,closing_day,due_day FROM credit_cards WHERE tenant_id=:t AND uuid=:uuid AND active=TRUE",['t'=>$tenant,'uuid'=>$uuid]);}
 }

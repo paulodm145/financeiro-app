@@ -10,6 +10,7 @@ use App\Controllers\Api\V1\UserController as ApiUserController;
 use App\Controllers\AdminDashboardController;
 use App\Controllers\AdminFinanceCatalogController;
 use App\Controllers\AdminFinancialTransactionController;
+use App\Controllers\AdminCreditCardInvoiceController;
 use App\Controllers\AdminPasswordResetController;
 use App\Controllers\AdminSettingController;
 use App\Controllers\AdminTenantController;
@@ -45,6 +46,9 @@ return function (Router $router): void {
     $router->post('/admin/lancamentos', [AdminFinancialTransactionController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->post('/admin/lancamentos/{uuid}/confirm', [AdminFinancialTransactionController::class, 'confirm'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->post('/admin/lancamentos/{uuid}/cancel', [AdminFinancialTransactionController::class, 'cancel'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
+    $router->get('/admin/faturas', [AdminCreditCardInvoiceController::class, 'index'], [RequireAuth::class, RequireTenant::class]);
+    $router->post('/admin/faturas/{uuid}/close', [AdminCreditCardInvoiceController::class, 'close'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
+    $router->post('/admin/faturas/{uuid}/pay', [AdminCreditCardInvoiceController::class, 'pay'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->get('/admin/tenants', [AdminTenantController::class, 'index'], [RequireAuth::class]);
     $router->post('/admin/tenants', [AdminTenantController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class]);
     $router->post('/admin/tenants/{tenantUuid}/switch', [AdminTenantController::class, 'changeActive'], [VerifyCsrfToken::class, RequireAuth::class]);

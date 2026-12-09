@@ -56,4 +56,116 @@
 ## Fase 8 — Evolução
 - Auditoria ampliada, exportações e avaliação de RLS.
 
-Cada fase requer plano, critérios de aceite e testes antes de iniciar a seguinte.
+Cada fase requer critérios de aceite e testes proporcionais. Código integrado não equivale a homologação. Registrar bloqueios de execução e manter testes pendentes explícitos; tarefas independentes podem avançar sem ocultar esses bloqueios.
+
+
+## Atualização de 2026-12-09
+
+- [x] OpenRouter por tenant integrado (PR #10).
+- [x] Mini cliente HTTP compartilhado integrado (PR #10).
+- [x] Diretriz de evolução do cliente HTTP exclusivamente sob demanda.
+
+## Backlog pendente
+
+Ordem proposta: validação da base e PDF; planejamento; dashboard; patrimônio; IA; relatórios; estabilização; evoluções futuras. Segurança é transversal. Itens que ampliam recursos existentes não implicam reimplementação. Os itens pendentes das fases anteriores permanecem válidos.
+
+### Validação da base — alta
+- [ ] Instalação Docker, login e migrations PostgreSQL
+- [ ] Executar testes automatizados existentes
+- [ ] Testes específicos do cliente HTTP
+- [ ] Validar OpenAI e OpenRouter com credenciais de teste
+- [ ] Corrigir problemas identificados
+
+### Importação PDF — alta
+- [ ] Extrator de texto PDF reutilizável
+- [ ] Upload e armazenamento protegido
+- [ ] Contrato comum de parsers
+- [ ] Parser Bradesco
+- [ ] Parser Nubank
+- [ ] Parser Inter
+- [ ] Compras parceladas
+- [ ] Estornos, juros e tarifas
+- [ ] Deduplicação determinística
+- [ ] Prévia e confirmação
+- [ ] Integração com faturas existentes
+
+### Planejamento financeiro — alta
+- [ ] Orçamento mensal por categoria
+- [ ] Limites de gastos
+- [ ] Metas financeiras
+- [ ] Reserva de emergência
+- [ ] Previsão de receitas e despesas
+- [ ] Lançamentos recorrentes
+- [ ] Contas a pagar e receber
+- [ ] Projeção de fluxo de caixa
+- [ ] Calendário financeiro
+
+### Dashboard — alta
+- [ ] Saldo consolidado por moeda
+- [ ] Receitas e despesas mensais
+- [ ] Evolução dos gastos
+- [ ] Despesas por categoria
+- [ ] Comprometimento da renda
+- [ ] Limites e utilização dos cartões
+- [ ] Próximos vencimentos
+- [ ] Comparativo mensal
+- [ ] Indicadores de saúde financeira
+
+### Investimentos e patrimônio — média
+- [ ] Detalhamento de investimentos
+- [ ] Tesouro Direto, CDB, LCI e LCA
+- [ ] Ações, FIIs e ETFs
+- [ ] PGBL e VGBL
+- [ ] Aportes e resgates
+- [ ] Histórico de rentabilidade
+- [ ] Vencimentos
+- [ ] Distribuição da carteira
+- [ ] Evolução patrimonial
+- [ ] Ativos e passivos
+
+### IA assistiva — média
+- [ ] Aprimorar classificação assistida existente
+- [ ] Hábitos de consumo
+- [ ] Recorrências
+- [ ] Gastos fora do padrão
+- [ ] Sugestões de economia
+- [ ] Análise de orçamento
+- [ ] Resumo mensal
+- [ ] Sugestões de planejamento
+- [ ] Análise assistiva da carteira
+
+### Relatórios e exportações — média
+- [ ] Aprimorar demonstrativo mensal existente
+- [ ] Relatório por instituição
+- [ ] Relatório por cartão
+- [ ] Compras parceladas
+- [ ] Fluxo de caixa
+- [ ] Relatório patrimonial
+- [ ] CSV
+- [ ] Excel
+- [ ] PDF
+
+### Segurança e qualidade — alta e transversal
+- [ ] Auditar isolamento multi-tenant
+- [ ] Permissões e autorizações
+- [ ] Armazenamento de documentos
+- [ ] Privacidade dos dados enviados à IA
+- [ ] Trilha de auditoria
+- [ ] Backup e restauração
+- [ ] Performance PostgreSQL
+- [ ] Índices
+- [ ] Regressão
+
+### Evoluções futuras — baixa
+- [ ] Open Finance
+- [ ] Cotações automáticas
+- [ ] Notificações de vencimentos
+- [ ] Notificações por e-mail
+- [ ] Responsividade
+- [ ] PWA
+- [ ] Autenticação em dois fatores
+- [ ] Outros formatos bancários
+
+## Processo de desenvolvimento
+
+Uma branch por funcionalidade, commits objetivos, merges em ordem de dependência, testes proporcionais e documentação atualizada. PHP puro, PostgreSQL, isolamento por tenant e reaproveitamento do boilerplate. Componentes compartilhados (PDF, Money/Decimal, upload, criptografia, exportação, auditoria) somente sob demanda após revisar recursos existentes. Não criar abstrações especulativas. Marcar tarefas concluídas após integração e registrar separadamente a execução dos testes. Não enviar dados financeiros reais ou segredos ao GitHub. IA apenas assistiva, sem alterações autônomas.

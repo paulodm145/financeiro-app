@@ -81,7 +81,9 @@ Ordem proposta: validação da base e PDF; planejamento; dashboard; patrimônio;
 - [x] Extrator de texto PDF reutilizável (implementação e testes escritos).
 - [ ] Executar testes do extrator no Docker com Poppler.
 - [x] Serviço interno de upload e armazenamento protegido reutilizando boilerplate.
-- [ ] Integrar metadados persistentes, autorização de rotas, limpeza de órfãos e teste de upload HTTP.
+- [x] Persistência de metadados por tenant/cartão, UUID, hash único e serviço de upload/download interno.
+- [ ] Autorizar rotas, limpeza de órfãos e teste de upload HTTP.
+- [ ] Executar teste PostgreSQL de persistência de faturas.
 - [ ] Contrato comum de parsers
 - [ ] Parser Bradesco
 - [ ] Parser Nubank

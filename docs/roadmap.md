@@ -78,7 +78,8 @@ Ordem proposta: validação da base e PDF; planejamento; dashboard; patrimônio;
 - [ ] Corrigir problemas identificados
 
 ### Importação PDF — alta
-- [ ] Extrator de texto PDF reutilizável
+- [x] Extrator de texto PDF reutilizável (implementação e testes escritos).
+- [ ] Executar testes do extrator no Docker com Poppler.
 - [ ] Upload e armazenamento protegido
 - [ ] Contrato comum de parsers
 - [ ] Parser Bradesco

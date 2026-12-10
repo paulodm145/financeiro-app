@@ -9,6 +9,7 @@ final class OpenAIClient
  public function __construct(private ?Transport $http=null) {}
  public function testConnection(string $apiKey,?string $model=null,string $provider='openai'):void
  {
+  if($provider==='openrouter')$this->request('GET','/key',$apiKey,null,$provider);
   $response=$this->request('GET','/models',$apiKey,null,$provider);
   if($model!==null){$available=false;foreach(($response['data']??[]) as $item){if(($item['id']??'')===$model){$available=true;break;}}if(!$available)throw new \RuntimeException('O modelo configurado não está disponível para esta chave de API.');}
  }

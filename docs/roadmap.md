@@ -72,7 +72,8 @@ Ordem proposta: validação da base e PDF; planejamento; dashboard; patrimônio;
 ### Validação da base — alta
 - [ ] Instalação Docker, login e migrations PostgreSQL
 - [ ] Executar testes automatizados existentes
-- [ ] Testes específicos do cliente HTTP
+- [x] Escrever testes específicos do cliente HTTP e contratos de IA (sem rede).
+- [ ] Executar testes específicos do cliente HTTP e contratos de IA.
 - [ ] Validar OpenAI e OpenRouter com credenciais de teste
 - [ ] Corrigir problemas identificados
 
@@ -169,3 +170,6 @@ Ordem proposta: validação da base e PDF; planejamento; dashboard; patrimônio;
 ## Processo de desenvolvimento
 
 Uma branch por funcionalidade, commits objetivos, merges em ordem de dependência, testes proporcionais e documentação atualizada. PHP puro, PostgreSQL, isolamento por tenant e reaproveitamento do boilerplate. Componentes compartilhados (PDF, Money/Decimal, upload, criptografia, exportação, auditoria) somente sob demanda após revisar recursos existentes. Não criar abstrações especulativas. Marcar tarefas concluídas após integração e registrar separadamente a execução dos testes. Não enviar dados financeiros reais ou segredos ao GitHub. IA apenas assistiva, sem alterações autônomas.
+
+### Registro de validação
+- Testes de contrato HTTP/IA adicionados ao runner; execução local e HTTPS real pendentes. OpenRouter verifica credencial em /key antes da lista de modelos.

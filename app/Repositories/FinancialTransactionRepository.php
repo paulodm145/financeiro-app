@@ -20,7 +20,7 @@ final class FinancialTransactionRepository extends Repository
   if(($filters['type']??'')!==''){$where[]='t.transaction_type=:type';$params['type']=$filters['type'];}
   if(($filters['from']??'')!==''){$where[]='t.occurred_on >= :from_date';$params['from_date']=$filters['from'];}
   if(($filters['to']??'')!==''){$where[]='t.occurred_on <= :to_date';$params['to_date']=$filters['to'];}
-  return $this->database->fetchAll("SELECT t.uuid,t.transaction_type,t.status,t.description,t.amount,t.occurred_on,t.due_on,t.paid_on,c.name category_name,a.name account_name,d.name destination_account_name,cc.name card_name FROM financial_transactions t LEFT JOIN categories c ON c.tenant_id=t.tenant_id AND c.id=t.category_id LEFT JOIN bank_accounts a ON a.tenant_id=t.tenant_id AND a.id=t.account_id LEFT JOIN bank_accounts d ON d.tenant_id=t.tenant_id AND d.id=t.destination_account_id LEFT JOIN credit_cards cc ON cc.tenant_id=t.tenant_id AND cc.id=t.credit_card_id WHERE ".implode(' AND ',$where)." ORDER BY t.occurred_on DESC,t.id DESC LIMIT 200",$params);
+  return $this->database->fetchAll("SELECT t.uuid,t.source,t.credit_card_id,t.transaction_type,t.status,t.description,t.amount,t.occurred_on,t.due_on,t.paid_on,c.name category_name,a.name account_name,d.name destination_account_name,cc.name card_name FROM financial_transactions t LEFT JOIN categories c ON c.tenant_id=t.tenant_id AND c.id=t.category_id LEFT JOIN bank_accounts a ON a.tenant_id=t.tenant_id AND a.id=t.account_id LEFT JOIN bank_accounts d ON d.tenant_id=t.tenant_id AND d.id=t.destination_account_id LEFT JOIN credit_cards cc ON cc.tenant_id=t.tenant_id AND cc.id=t.credit_card_id WHERE ".implode(' AND ',$where)." ORDER BY t.occurred_on DESC,t.id DESC LIMIT 200",$params);
  }
  public function create(int $tenant,array $data):void
  {
@@ -29,6 +29,10 @@ final class FinancialTransactionRepository extends Repository
   ]);
  }
  public function find(int $tenant,string $uuid):?array{return $this->database->fetch("SELECT id,transaction_type,status,credit_card_id,occurred_on FROM financial_transactions WHERE tenant_id=:t AND uuid=:uuid AND status <> 'cancelled'",['t'=>$tenant,'uuid'=>$uuid]);}
+ public function editManual(int $tenant,string $uuid,string $description,string $amount,?string $due):bool
+ {
+  return $this->database->fetch("UPDATE financial_transactions SET description=:description,amount=:amount,due_on=:due,updated_at=CURRENT_TIMESTAMP WHERE tenant_id=:tenant AND uuid=:uuid AND source='manual' AND credit_card_id IS NULL AND status IN ('pending','posted') RETURNING id",['tenant'=>$tenant,'uuid'=>$uuid,'description'=>$description,'amount'=>$amount,'due'=>$due])!==null;
+ }
  public function confirm(int $tenant,string $uuid):void{$this->database->execute("UPDATE financial_transactions SET status='posted',paid_on=CASE WHEN credit_card_id IS NULL THEN CURRENT_DATE ELSE NULL END,updated_at=CURRENT_TIMESTAMP WHERE tenant_id=:t AND uuid=:uuid AND status='pending'",['t'=>$tenant,'uuid'=>$uuid]);}
  public function cancel(int $tenant,string $uuid):void{$this->database->execute("UPDATE financial_transactions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE tenant_id=:t AND uuid=:uuid AND status <> 'cancelled'",['t'=>$tenant,'uuid'=>$uuid]);}
  public function summary(int $tenant):array

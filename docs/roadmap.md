@@ -67,7 +67,7 @@ Cada fase requer critérios de aceite e testes proporcionais. Código integrado 
 
 ## Backlog pendente
 
-Ordem proposta: validação da base e PDF; planejamento; dashboard; patrimônio; IA; relatórios; estabilização; evoluções futuras. Segurança é transversal. Itens que ampliam recursos existentes não implicam reimplementação. Os itens pendentes das fases anteriores permanecem válidos.
+Prioridade definida em 2026-12-12: MVP manual (cadastros, lançamentos, saldos e validação); dashboard e planejamento; demais módulos. Importações ficam suspensas até nova decisão. Segurança é transversal. Itens que ampliam recursos existentes não implicam reimplementação. Os itens pendentes das fases anteriores permanecem válidos.
 
 ### Validação da base — alta
 - [ ] Instalação Docker, login e migrations PostgreSQL
@@ -77,7 +77,7 @@ Ordem proposta: validação da base e PDF; planejamento; dashboard; patrimônio;
 - [ ] Validar OpenAI e OpenRouter com credenciais de teste
 - [ ] Corrigir problemas identificados
 
-### Importação PDF — alta
+### Importação PDF — suspensa
 - [x] Extrator de texto PDF reutilizável (implementação e testes escritos).
 - [ ] Executar testes do extrator no Docker com Poppler.
 - [x] Serviço interno de upload e armazenamento protegido reutilizando boilerplate.
@@ -181,3 +181,11 @@ Uma branch por funcionalidade, commits objetivos, merges em ordem de dependênci
 - Testes de contrato HTTP/IA adicionados ao runner; execução local e HTTPS real pendentes. OpenRouter verifica credencial em /key antes da lista de modelos.
 
 Prévia experimental em /admin/faturas-pdf: somente candidatos com data completa e valor decimal brasileiro. Não cria lançamentos nem altera status; execução dos testes pendente.
+
+## MVP manual — prioridade imediata
+- [ ] Validar cadastro de contas, categorias e cartões existentes.
+- [ ] Validar receitas, despesas, transferências, confirmação e cancelamento.
+- [ ] Edição segura de contas e lançamentos manuais.
+- [ ] Conferir saldo inicial, datas e saldos calculados.
+- [ ] Validar faturas manuais e pagamentos sem duplicar despesas.
+- [ ] Homologar instalação e fluxo completo no Docker/PostgreSQL.

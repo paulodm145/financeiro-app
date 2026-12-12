@@ -82,10 +82,12 @@ Ordem proposta: validação da base e PDF; planejamento; dashboard; patrimônio;
 - [ ] Executar testes do extrator no Docker com Poppler.
 - [x] Serviço interno de upload e armazenamento protegido reutilizando boilerplate.
 - [x] Persistência de metadados por tenant/cartão, UUID, hash único e serviço de upload/download interno.
-- [ ] Autorizar rotas, limpeza de órfãos e teste de upload HTTP.
+- [x] Rotas autenticadas por tenant, CSRF, tela de upload e download por UUID.
+- [ ] Limpeza de órfãos e teste de upload HTTP.
 - [ ] Executar teste PostgreSQL de persistência de faturas.
-- [ ] Contrato comum de parsers
-- [ ] Parser Bradesco
+- [x] Contrato comum de parsers
+- [x] Parser Bradesco experimental e prévia somente leitura com fixture sintética.
+- [ ] Validar e adaptar parser a faturas Bradesco reais anonimizadas; identificar seções, datas sem ano, parcelas, pagamentos e totais.
 - [ ] Parser Nubank
 - [ ] Parser Inter
 - [ ] Compras parceladas
@@ -177,3 +179,5 @@ Uma branch por funcionalidade, commits objetivos, merges em ordem de dependênci
 
 ### Registro de validação
 - Testes de contrato HTTP/IA adicionados ao runner; execução local e HTTPS real pendentes. OpenRouter verifica credencial em /key antes da lista de modelos.
+
+Prévia experimental em /admin/faturas-pdf: somente candidatos com data completa e valor decimal brasileiro. Não cria lançamentos nem altera status; execução dos testes pendente.

@@ -51,6 +51,10 @@ return function (Router $router): void {
     $router->post('/admin/lancamentos', [AdminFinancialTransactionController::class, 'store'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->post('/admin/lancamentos/{uuid}/confirm', [AdminFinancialTransactionController::class, 'confirm'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->post('/admin/lancamentos/{uuid}/cancel', [AdminFinancialTransactionController::class, 'cancel'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
+    $router->get('/admin/faturas-pdf', [\App\Controllers\AdminInvoiceDocumentController::class, 'index'], [RequireAuth::class, RequireTenant::class]);
+    $router->post('/admin/faturas-pdf', [\App\Controllers\AdminInvoiceDocumentController::class, 'upload'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
+    $router->get('/admin/faturas-pdf/{uuid}', [\App\Controllers\AdminInvoiceDocumentController::class, 'show'], [RequireAuth::class, RequireTenant::class]);
+    $router->get('/admin/faturas-pdf/{uuid}/download', [\App\Controllers\AdminInvoiceDocumentController::class, 'download'], [RequireAuth::class, RequireTenant::class]);
     $router->get('/admin/faturas', [AdminCreditCardInvoiceController::class, 'index'], [RequireAuth::class, RequireTenant::class]);
     $router->post('/admin/faturas/{uuid}/close', [AdminCreditCardInvoiceController::class, 'close'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);
     $router->post('/admin/faturas/{uuid}/pay', [AdminCreditCardInvoiceController::class, 'pay'], [VerifyCsrfToken::class, RequireAuth::class, RequireTenant::class]);

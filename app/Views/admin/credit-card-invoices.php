@@ -1,4 +1,5 @@
 <?php require __DIR__.'/partials/shell-top.php'; ?>
+<a class="btn btn-outline-primary mb-3" href="/admin/faturas-pdf">Importar fatura PDF</a>
 <h1 class="h3 mb-1">Faturas de cartão</h1><p class="text-secondary mb-4">Acompanhe compras, fechamento, vencimento e pagamentos das faturas.</p>
 <?php if(!$invoices): ?><section class="content-surface p-4 text-center text-secondary">Ainda não há compras confirmadas em cartões para gerar faturas.</section><?php endif; ?>
 <div class="row g-3"><?php foreach($invoices as $invoice): ?><div class="col-12"><section class="content-surface p-3">

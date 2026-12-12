@@ -15,6 +15,19 @@ final class InvoiceDocumentService
         private InvoiceDocumentStorage $storage = new InvoiceDocumentStorage()
     ) {}
 
+    public function indexData(): array
+    {
+        return ['cards'=>$this->tenant>0?$this->repo->cards($this->tenant):[], 'documents'=>$this->tenant>0?$this->repo->documents($this->tenant):[]];
+    }
+    public function preview(string $uuid): ?array
+    {
+        if ($this->tenant<1 || !$this->validUuid($uuid)) return null;
+        $doc=$this->repo->find($this->tenant,$uuid);
+        if (!$doc) return null;
+        $path=$this->storage->localPath($this->tenant,$doc['file_path']);
+        if (!$path) throw new \RuntimeException('Documento indisponível.');
+        return ['filename'=>$doc['original_filename']] + (new BradescoInvoiceParser())->parse((new \App\Services\Pdf\PdfTextExtractor())->extract($path));
+    }
     public function upload(string $cardUuid, ?array $file): ServiceResult
     {
         if ($this->tenant < 1 || !$this->validUuid($cardUuid)) {

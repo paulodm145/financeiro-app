@@ -1,4 +1,5 @@
 <?php require __DIR__.'/partials/shell-top.php'; ?>
+<a class="btn btn-outline-primary mb-3" href="/admin/cadastros">Gerenciar contas e categorias</a>
 <h1 class="h3 mb-1">Lançamentos</h1><p class="text-secondary mb-4">Registre receitas, despesas e transferências entre suas contas.</p>
 <div class="row g-3 mb-4"><?php foreach($balances as $balance): ?><div class="col-md-4"><section class="content-surface p-3 h-100"><div class="text-secondary small"><?= e($balance['name']) ?></div><div class="h4 mb-0"><?= e($balance['currency']) ?> <?= number_format((float)$balance['current_balance'],2,',','.') ?></div><div class="small text-secondary">Saldo calculado a partir do saldo inicial e lançamentos confirmados</div></section></div><?php endforeach; ?></div>
 <section class="content-surface p-3 mb-4"><h2 class="h5">Novo lançamento</h2>
@@ -22,7 +23,8 @@
  const type=document.getElementById('transaction-type');
  if(!type)return;
  const fields={category:document.querySelector('[data-field="category"]'),account:document.querySelector('[data-field="account"]'),destination:document.querySelector('[data-field="destination"]'),card:document.querySelector('[data-field="card"]')};
- const refresh=()=>{const transfer=type.value==='transfer',income=type.value==='income';fields.category.hidden=transfer;fields.destination.hidden=!transfer;fields.card.hidden=transfer||income;fields.account.querySelector('label').textContent=transfer?'Conta de origem':'Conta';};
+ const refresh=()=>{const transfer=type.value==='transfer',income=type.value==='income';const card=fields.card.querySelector('select');const useCard=!transfer&&!income&&card.value!=='';const toggle=(field,hide)=>{field.hidden=hide;field.querySelector('select').disabled=hide;};toggle(fields.category,transfer);toggle(fields.destination,!transfer);toggle(fields.card,transfer||income);toggle(fields.account,useCard);fields.account.querySelector('select').required=!useCard;fields.destination.querySelector('select').required=transfer;fields.account.querySelector('label').textContent=transfer?'Conta de origem':'Conta';};
+ fields.card.querySelector('select').addEventListener('change',refresh);
  type.addEventListener('change',refresh);refresh();
 })();
 </script>

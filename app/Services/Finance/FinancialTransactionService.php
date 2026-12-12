@@ -45,6 +45,19 @@ final class FinancialTransactionService
    return ServiceResult::ok();
   }catch(\DomainException $e){return ServiceResult::fail('invoice_closed',$e->getMessage());}catch(\PDOException $e){return ServiceResult::fail('database_error','Não foi possível salvar o lançamento.');}
  }
+ public function edit(string $uuid,array $input):ServiceResult
+ {
+  if($this->tenant<1||!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD',$uuid))return ServiceResult::fail('invalid_transaction','Lançamento inválido.');
+  $description=trim((string)($input['description']??''));
+  $amount=trim((string)($input['amount']??''));
+  $due=trim((string)($input['due_on']??''));
+  if($description===''||mb_strlen($description)>180)return ServiceResult::fail('invalid_description','Informe uma descrição de até 180 caracteres.');
+  if(!preg_match('/^(?:0|[1-9][0-9]{0,14})(?:\.[0-9]{1,4})?$/D',$amount)||!preg_match('/[1-9]/',$amount))return ServiceResult::fail('invalid_amount','Informe um valor positivo com até quatro casas decimais.');
+  if($due!==''&&!$this->validDate($due))return ServiceResult::fail('invalid_date','Data de vencimento inválida.');
+  try {
+   return $this->repo->editManual($this->tenant,$uuid,$description,$amount,$due?:null)?ServiceResult::ok():ServiceResult::fail('not_editable','Lançamento não encontrado ou não editável.');
+  }catch(\PDOException $e){return ServiceResult::fail('database_error','Não foi possível atualizar o lançamento.');}
+ }
  public function confirm(string $uuid):ServiceResult
  {
   if($this->tenant<1||preg_match('/^[0-9a-f-]{36}$/i',$uuid)!==1)return ServiceResult::fail('invalid_transaction','Lançamento inválido.');

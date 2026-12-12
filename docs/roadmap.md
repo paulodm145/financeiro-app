@@ -194,3 +194,6 @@ Prévia experimental em /admin/faturas-pdf: somente candidatos com data completa
 - [x] Renomear contas, categorias e cartões por UUID e tenant, sem alterar saldos ou vínculos.
 - [ ] Validar edição no PostgreSQL e navegador.
 - [ ] Edição dos demais atributos com regras para preservar histórico, moeda e ciclos de fatura.
+
+- [x] Edição de descrição, valor e vencimento de lançamentos manuais bancários e transferências, pendentes ou confirmados. Preserva UUID, vínculos e situação; não edita importados, cancelados ou compras de cartão.
+- [ ] Validar edição e recálculo dos saldos no PostgreSQL; ampliar edição com regras de histórico e auditoria.

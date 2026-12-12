@@ -17,5 +17,20 @@ final class FinanceCatalogService {
  throw new \InvalidArgumentException('Operação inválida.');
  });return ServiceResult::ok();
  }catch(\InvalidArgumentException $e){return ServiceResult::fail('invalid_data',$e->getMessage());}catch(\PDOException $e){if(($e->errorInfo[0]??'')==='23505')return ServiceResult::fail('duplicate','Já existe um cadastro com esse nome.');throw $e;}}
+ public function rename(string $type,string $uuid,string $name):ServiceResult
+ {
+     $name=trim($name);
+     if($this->tenant<1||!in_array($type,['account','category','card'],true)||!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD',$uuid))
+         return ServiceResult::fail('invalid_resource','Cadastro inválido.');
+     if($name===''||mb_strlen($name)>($type==='category'?100:120))
+         return ServiceResult::fail('invalid_name','Informe um nome válido.');
+     try {
+         return $this->repo->rename($this->tenant,$type,$uuid,$name)
+             ? ServiceResult::ok() : ServiceResult::fail('not_found','Cadastro não encontrado.');
+     } catch(\PDOException $e) {
+         if(($e->errorInfo[0]??'')==='23505')return ServiceResult::fail('duplicate','Já existe um cadastro com esse nome.');
+         throw $e;
+     }
+ }
  public function deactivate(string $type,string $uuid):ServiceResult{if($this->tenant<1||!in_array($type,['category','account','card'],true))return ServiceResult::fail('invalid_resource','Cadastro inválido.');$this->repo->deactivate($this->tenant,$type,$uuid);return ServiceResult::ok();}
 }

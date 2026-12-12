@@ -189,3 +189,8 @@ Prévia experimental em /admin/faturas-pdf: somente candidatos com data completa
 - [ ] Conferir saldo inicial, datas e saldos calculados.
 - [ ] Validar faturas manuais e pagamentos sem duplicar despesas.
 - [ ] Homologar instalação e fluxo completo no Docker/PostgreSQL.
+
+### MVP manual: edição incremental
+- [x] Renomear contas, categorias e cartões por UUID e tenant, sem alterar saldos ou vínculos.
+- [ ] Validar edição no PostgreSQL e navegador.
+- [ ] Edição dos demais atributos com regras para preservar histórico, moeda e ciclos de fatura.
